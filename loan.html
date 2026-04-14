@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <title>Liquidity | Cash Monie</title>
+    <style>
+        :root { --neon: #00F2FF; --purple: #BC00FF; --emerald: #00D283; --bg: #030712; }
+        body { background: var(--bg); color: white; margin: 0; padding: 25px; font-family: 'Inter', sans-serif; }
+        .back { color: var(--neon); text-decoration: none; font-weight: bold; font-size: 12px; letter-spacing: 2px; }
+        
+        .banner { 
+            background: linear-gradient(135deg, #00D283, #00C2FF); padding: 40px 20px; 
+            border-radius: 24px; text-align: center; color: #000; margin: 25px 0;
+            box-shadow: 0 20px 40px rgba(0, 210, 131, 0.2);
+        }
+        .limit { font-size: 38px; font-weight: 900; letter-spacing: -1px; }
+        
+        .info-card { background: rgba(255,255,255,0.03); padding: 25px; border-radius: 20px; border: 1px solid #1f2937; }
+        .row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 13px; }
+        .row span { color: #94a3b8; text-transform: uppercase; font-size: 10px; font-weight: bold; }
+
+        .apply-btn { 
+            width: 100%; background: linear-gradient(90deg, var(--neon), var(--purple)); 
+            color: #000; padding: 22px; border: none; border-radius: 20px; 
+            font-weight: 900; cursor: pointer; margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="home.html" class="back">← HOME TERMINAL</a>
+    <h2 style="font-weight:900; letter-spacing:-1px; margin-top:20px;">CREDIT ACCESS</h2>
+
+    <div class="banner">
+        <div style="font-size:10px; font-weight:900; text-transform:uppercase; margin-bottom:5px">Eligible Credit Line</div>
+        <div class="limit" id="lDisp">₦50,000.00</div>
+        <div style="font-size:9px; font-weight:900; background:rgba(0,0,0,0.1); display:inline-block; padding:5px 15px; border-radius:50px; margin-top:10px;">SCORE: ELITE PLUS</div>
+    </div>
+
+    <div class="info-card">
+        <div class="row"><span>Interest</span><b>0.1% daily</b></div>
+        <div class="row"><span>Term</span><b>Up to 90 Days</b></div>
+        <div class="row" style="border-top:1px solid #334155; padding-top:15px; margin-top:10px"><span>Total Repayable</span><b id="rAmt">₦50,750.00</b></div>
+    </div>
+
+    <button class="apply-btn" id="lBtn" onclick="apply()">Request Disbursement</button>
+
+<script>
+    function apply() {
+        const status = localStorage.getItem('kyc_status');
+        if (status !== 'Pending Review' && status !== 'Verified') {
+            alert("⚠️ IDENTITY AUDIT REQUIRED: Please complete KYC to access credit.");
+            window.location.href = 'kyc.html';
+            return;
+        }
+
+        const btn = document.getElementById('lBtn');
+        btn.innerText = "UNDERWRITING...";
+        btn.disabled = true;
+
+        setTimeout(() => {
+            alert("✅ APPROVED: Funds are being transferred to your main vault.");
+            window.location.href = 'home.html';
+        }, 2500);
+    }
+
+    window.onload = () => {
+        const name = localStorage.getItem('cm_user_name') || "";
+        if(name.includes("Bob")) {
+            document.getElementById('lDisp').innerText = "₦150,000.00";
+            document.getElementById('rAmt').innerText = "₦152,250.00";
+        }
+    };
+</script>
+</body>
+</html>

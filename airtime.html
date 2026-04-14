@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Airtime | Cash Monie Aurora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --neon-cyan: #00F2FF; --electric-purple: #BC00FF; --bg-dark: #0B0E11; --card-glass: rgba(255, 255, 255, 0.05); --text-muted: #8E9AAF; }
+        * { box-sizing: border-box; font-family: 'Roboto', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-dark); color: #fff; margin: 0; padding: 25px; min-height: 100vh; }
+        .top-bar { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; }
+        .back-btn { text-decoration: none; color: var(--neon-cyan); font-size: 24px; font-weight: bold; }
+        
+        .phone-input { width: 100%; padding: 20px; background: var(--card-glass); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 25px; outline: none; }
+        
+        .provider-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; }
+        .provider-item { text-align: center; cursor: pointer; }
+        .provider-item img { width: 50px; height: 50px; border-radius: 14px; border: 2px solid transparent; filter: grayscale(0.5); transition: 0.3s; }
+        .provider-item.active img { border-color: var(--neon-cyan); filter: grayscale(0); transform: scale(1.1); }
+        .provider-item small { display: block; margin-top: 8px; font-size: 10px; font-weight: 800; color: var(--text-muted); }
+        
+        .amt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px; }
+        .amt-card { background: rgba(255, 255, 255, 0.03); padding: 25px 10px; border-radius: 20px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.1); cursor: pointer; transition: 0.3s; backdrop-filter: blur(10px); }
+        .amt-card:hover { border-color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); transform: translateY(-3px); }
+        .amt-card b { display: block; font-size: 16px; font-weight: 900; color: #fff; }
+        .amt-card small { color: var(--text-muted); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .bal-info { margin-top: 40px; text-align: center; color: var(--text-muted); font-size: 12px; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <a href="home.html" class="back-btn">←</a>
+    <h2 style="margin:0; font-size: 20px; font-weight: 900;">AIRTIME UPLINK</h2>
+</div>
+
+<label>Destination Number</label>
+<input type="number" id="phone" class="phone-input" placeholder="0800 000 0000">
+
+<label>Carrier Network</label>
+<div class="provider-grid">
+    <div class="provider-item active" onclick="selectProvider(this, 'MTN')"><img src="./MTN.jpg"><small>MTN</small></div>
+    <div class="provider-item" onclick="selectProvider(this, 'Airtel')"><img src="./Airtel.jpg"><small>Airtel</small></div>
+    <div class="provider-item" onclick="selectProvider(this, 'Glo')"><img src="./GLO.jpg"><small>Glo</small></div>
+    <div class="provider-item" onclick="selectProvider(this, '9Mobile')"><img src="./T2.jpg"><small>9Mobile</small></div>
+</div>
+
+<label>Select Amount</label>
+<div class="amt-grid">
+    <div class="amt-card" onclick="processAirtime(100)"><b>₦100</b><small>Top-up</small></div>
+    <div class="amt-card" onclick="processAirtime(200)"><b>₦200</b><small>Top-up</small></div>
+    <div class="amt-card" onclick="processAirtime(500)"><b>₦500</b><small>Top-up</small></div>
+    <div class="amt-card" onclick="processAirtime(1000)"><b>₦1,000</b><small>Top-up</small></div>
+    <div class="amt-card" onclick="processAirtime(2000)"><b>₦2,000</b><small>Top-up</small></div>
+    <div class="amt-card" onclick="processAirtime(5000)"><b>₦5,000</b><small>Top-up</small></div>
+</div>
+
+<div class="bal-info">VAULT: <span id="currentBalDisp">₦0.00</span></div>
+
+<script>
+    let selectedNetwork = "MTN";
+
+    function selectProvider(el, net) {
+        document.querySelectorAll('.provider-item').forEach(i => i.classList.remove('active'));
+        el.classList.add('active');
+        selectedNetwork = net;
+    }
+
+    function processAirtime(amt) {
+        const phone = document.getElementById('phone').value;
+        const activeAcc = localStorage.getItem('currentUser');
+        const user = JSON.parse(localStorage.getItem('user_' + activeAcc));
+
+        if (!user) { window.location.href = 'index.html'; return; }
+        if (phone.length < 10) { alert("⚠️ Enter a valid phone number."); return; }
+        if (user.balance < amt) { alert("❌ Insufficient Funds."); return; }
+
+        const pin = prompt(`Authorize ₦${amt.toLocaleString()} for ${selectedNetwork}?\nEnter 4-Digit PIN:`);
+        
+        if (pin === String(user.pin)) {
+            // 1. Transaction Data
+            const newTrx = {
+                title: "Airtime Purchase",
+                amount: amt,
+                recipient: phone,
+                details: `Network: ${selectedNetwork}`,
+                date: new Date().toLocaleString(),
+                ref: "ATM-" + Date.now().toString().slice(-6)
+            };
+
+            // 2. Update Balance & History
+            user.balance -= amt;
+            if(!user.history) user.history = [];
+            user.history.unshift(newTrx);
+            
+            // 3. Save
+            localStorage.setItem('user_' + activeAcc, JSON.stringify(user));
+            localStorage.setItem('lastReceipt', JSON.stringify(newTrx));
+            localStorage.setItem('has_alerts', 'true');
+
+            // 4. Redirect
+            window.location.href = 'receipt.html';
+        } else if (pin !== null) {
+            alert("❌ Incorrect PIN.");
+        }
+    }
+
+    window.onload = () => {
+        const activeAcc = localStorage.getItem('currentUser');
+        const user = JSON.parse(localStorage.getItem('user_' + activeAcc));
+        if(user) document.getElementById('currentBalDisp').innerText = "₦" + user.balance.toLocaleString();
+    };
+</script>
+</body>
+</html>

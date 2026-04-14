@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00D283">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="CM Logo.jpg">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Bills | Cash Monie</title>
+    <style>
+        :root { --accent: #00D283; --bg: #030712; --card: #111827; }
+        body { background: var(--bg); color: white; margin: 0; font-family: 'Inter', sans-serif; padding: 25px; }
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; }
+        .back-btn { text-decoration: none; color: var(--accent); font-size: 24px; }
+        label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 10px; }
+        select, input { width: 100%; padding: 18px; background: var(--card); border: 1px solid #1f2937; border-radius: 16px; color: #fff; margin-bottom: 20px; outline: none; font-size: 15px; }
+        .bill-btn { width: 100%; background: var(--accent); color: #000; padding: 20px; border: none; border-radius: 18px; font-weight: 900; cursor: pointer; transition: 0.3s; }
+        .bill-btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <a href="home.html" class="back-btn">←</a>
+    <h2 style="margin:0; font-size:20px;">BILL SETTLEMENT</h2>
+</div>
+
+<label>Service Category</label>
+<select id="billType">
+    <option>Electricity (IKEDC/PHCN)</option>
+    <option>Cable TV (DSTV/GOTV)</option>
+    <option>Water Utility</option>
+    <option>Educational (JAMB/WAEC)</option>
+</select>
+
+<label>Meter / SmartCard Number</label>
+<input type="number" id="meterNum" placeholder="11-Digit Number">
+
+<label>Amount (₦)</label>
+<input type="number" id="billAmt" placeholder="0.00">
+
+<label>Authorize PIN</label>
+<input type="password" id="billPin" maxlength="4" placeholder="****">
+
+<button class="bill-btn" onclick="payBill()">Confirm Payment</button>
+
+<script>
+    function payBill() {
+        const type = document.getElementById('billType').value;
+        const number = document.getElementById('meterNum').value;
+        const amt = parseFloat(document.getElementById('billAmt').value);
+        const pinInput = document.getElementById('billPin').value;
+        
+        const activeAcc = localStorage.getItem('currentUser');
+        const user = JSON.parse(localStorage.getItem('user_' + activeAcc));
+
+        if (!user) { window.location.href = 'index.html'; return; }
+        if (!number || isNaN(amt) || !pinInput) { alert("All fields are required."); return; }
+        if (user.balance < amt) { alert("Insufficient Vault Balance."); return; }
+
+        if (pinInput === String(user.pin)) {
+            // 1. Process Deduction
+            user.balance -= amt;
+
+            // 2. Create Transaction Object
+            const newTrx = {
+                title: type,
+                amount: amt,
+                recipient: number,
+                details: `Service: ${type}`,
+                date: new Date().toLocaleString(),
+                ref: "BILL-" + Date.now().toString().slice(-6)
+            };
+
+            // 3. Update History
+            if(!user.history) user.history = [];
+            user.history.unshift(newTrx);
+
+            // 4. Save and Redirect
+            localStorage.setItem('user_' + activeAcc, JSON.stringify(user));
+            localStorage.setItem('lastReceipt', JSON.stringify(newTrx));
+            localStorage.setItem('has_alerts', 'true');
+            
+            window.location.href = "receipt.html";
+        } else {
+            alert("Incorrect PIN.");
+        }
+    }
+</script>
+</body>
+</html>

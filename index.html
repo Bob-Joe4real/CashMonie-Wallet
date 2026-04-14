@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cash Monie Wallet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        :root { 
+            --bg: #030712; 
+            --accent: #00D283; 
+            --card: #111827; 
+            --text: #ffffff; 
+            --muted: #94a3b8; 
+            --border: #1f2937; 
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background: var(--bg); color: var(--text); margin: 0; 
+            height: 100vh; width: 100vw; overflow: hidden; 
+        }
+
+        /* --- 1. ANIMATED SPLASH --- */
+        #splash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: var(--bg); display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; z-index: 9999;
+            transition: opacity 0.8s ease-out;
+        }
+
+        .splash-logo { 
+            width: 90px; height: 90px; border-radius: 22px; 
+            border: 2px solid var(--accent); object-fit: cover;
+            animation: pulseIcon 2s infinite ease-in-out;
+            box-shadow: 0 0 15px rgba(0, 210, 131, 0.3);
+        }
+
+        .splash-text { 
+            font-weight: 900; font-size: 18px; letter-spacing: 5px; 
+            color: var(--accent); margin-top: 25px;
+            opacity: 0; transform: translateY(20px);
+            animation: slideUpFade 1s forwards 0.5s;
+        }
+
+        @keyframes pulseIcon {
+            0% { transform: scale(1); filter: drop-shadow(0 0 0px var(--accent)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 15px var(--accent)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 0px var(--accent)); }
+        }
+        @keyframes slideUpFade {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 2. CORE INTERFACE --- */
+        .container { 
+            display: none; height: 100vh; padding: 35px; 
+            flex-direction: column; justify-content: center; 
+            opacity: 0; transition: 0.5s; 
+        }
+
+        .step { display: none; animation: stepEntry 0.5s ease-out forwards; }
+        .step.active { display: block; }
+
+        @keyframes stepEntry {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 { font-weight: 900; font-size: 30px; margin: 0 0 10px 0; letter-spacing: -1.5px; }
+        p { color: var(--muted); font-size: 14px; margin-bottom: 40px; line-height: 1.6; }
+
+        input { 
+            width: 100%; padding: 22px; border-radius: 20px; 
+            border: 1px solid var(--border); background: var(--card); 
+            color: white; font-size: 16px; outline: none; margin-bottom: 15px;
+            transition: 0.3s;
+        }
+        input:focus { border-color: var(--accent); background: rgba(255,255,255,0.02); }
+
+        .btn { 
+            width: 100%; padding: 20px; border-radius: 20px; border: none; 
+            background: var(--accent); color: #000; font-weight: 900; 
+            font-size: 15px; cursor: pointer; text-transform: uppercase;
+            letter-spacing: 1px; box-shadow: 0 10px 20px rgba(0, 210, 131, 0.2);
+        }
+
+        .link-btn { 
+            color: var(--muted); font-size: 12px; text-align: center; 
+            margin-top: 30px; display: block; text-decoration: none; font-weight: 700; 
+        }
+        .link-btn span { color: var(--accent); }
+
+        .otp-box { 
+            background: rgba(0, 210, 131, 0.05); border: 2px dashed var(--accent); 
+            padding: 30px; border-radius: 25px; text-align: center; 
+            font-weight: 900; font-size: 32px; letter-spacing: 10px; 
+            margin-bottom: 30px; color: var(--accent); 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash">
+        <img src="CM Logo.jpg" class="splash-logo" alt="Logo">
+        <div class="splash-text">CASHMONIE WALLET</div>
+    </div>
+
+    <div class="container" id="mainApp">
+        <div class="step active" id="stepLogin">
+            <h2>Welcome Back</h2>
+            <p>Access your digital liquidity with secure encryption.</p>
+            <input type="number" id="loginAcc" placeholder="Account Number">
+            <input type="password" id="loginPass" placeholder="Password">
+            <button class="btn" onclick="handleLogin()">Sign In</button>
+            <a href="javascript:void(0)" class="link-btn" onclick="forgotPass()">Forgot Password? <span>Reset</span></a>
+            <a href="javascript:void(0)" class="link-btn" onclick="goToStep('stepReg1')">New Users? <span>Register</span></a>
+        </div>
+
+        <div class="step" id="stepReg1">
+            <h2>Identity Creation</h2>
+            <p>Define your 10-digit account and secure password.</p>
+            <input type="number" id="regAcc" placeholder="10-Digit Account Number">
+            <input type="password" id="regPass" placeholder="Create Password">
+            <button class="btn" onclick="validateReg1()">Continue</button>
+            <a href="javascript:void(0)" class="link-btn" onclick="goToStep('stepLogin')">Back to Login</a>
+        </div>
+
+        <div class="step" id="stepReg2">
+            <h2>Personalize</h2>
+            <p>Set your legal name and a 4-digit Transaction PIN.</p>
+            <input type="text" id="regUser" placeholder="Full Name">
+            <input type="number" id="regPin" placeholder="4-Digit PIN" oninput="if(this.value.length > 4) this.value = this.value.slice(0, 4);">
+            <button class="btn" onclick="generateOTP()">Get OTP</button>
+        </div>
+
+        <div class="step" id="stepOTP">
+            <h2>Verification</h2>
+            <p>Security protocol: Validate the code below.</p>
+            <div class="otp-box" id="otpCode">000000</div>
+            <input type="number" id="otpInput" placeholder="Enter OTP">
+            <button class="btn" onclick="finalRegister()">Initialize Account</button>
+        </div>
+    </div>
+
+            <script>
+        // --- 1. THE SPLASH ENGINE ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash');
+                const main = document.getElementById('mainApp');
+                
+                splash.style.opacity = '0';
+                
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    main.style.display = 'flex';
+                    setTimeout(() => main.style.opacity = '1', 50);
+                    
+                    // Auto-redirect if already logged in
+                    if(localStorage.getItem('currentUser')) {
+                        window.location.href = 'home.html';
+                    }
+                }, 800);
+            }, 3500); 
+        });
+
+        // --- 2. NAVIGATION ---
+        function goToStep(id) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // --- 3. CORE LOGIC ---
+        function validateReg1() {
+            const acc = document.getElementById('regAcc').value;
+            const pass = document.getElementById('regPass').value;
+            if(acc.length !== 10) return alert("❌ ERROR: Phone/Account must be 10 digits.");
+            if(!pass) return alert("❌ ERROR: Please set a password.");
+            goToStep('stepReg2');
+        }
+
+        let generatedOTP;
+        function generateOTP() {
+            generatedOTP = Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('otpCode').innerText = generatedOTP;
+            goToStep('stepOTP');
+        }
+
+        function finalRegister() {
+            const otpIn = document.getElementById('otpInput').value;
+            if(otpIn != generatedOTP) return alert("❌ INVALID OTP.");
+            
+            const acc = document.getElementById('regAcc').value; // This is their Phone Number
+            const name = document.getElementById('regUser').value;
+            const pass = document.getElementById('regPass').value;
+            const pin = document.getElementById('regPin').value;
+
+            if(!name || pin.length !== 4) return alert("❌ Fill all fields correctly.");
+
+            // DATA SYNC WITH MASTER ENGINE (app.js)
+            const userData = {
+                username: name,
+                acc: acc, // Saving phone number as account field
+                pass: pass,
+                pin: pin,
+                balance: 5000.00,
+                transactions: [{
+                    title: "Registration Bonus 🎁",
+                    amount: 5000.00,
+                    date: new Date().toLocaleDateString('en-GB', {day: '2-digit', month: 'short'}),
+                    type: "Credit",
+                    status: "Successful",
+                    ref: "AUR-NEWUSER"
+                }]
+            };
+
+            // Save using the Master Engine Key format
+            localStorage.setItem('user_' + acc, JSON.stringify(userData));
+            localStorage.setItem('currentUser', acc); // Critical for the Receipt Page
+            
+            alert("✔️ NEURAL LINK ESTABLISHED: Welcome " + name);
+            window.location.href = 'home.html';
+        }
+
+        function handleLogin() {
+            const acc = document.getElementById('loginAcc').value;
+            const pass = document.getElementById('loginPass').value;
+            
+            if(!acc || !pass) return alert("❌ Please enter details.");
+
+            const userJson = localStorage.getItem('user_' + acc);
+            if(!userJson) return alert("❌ Account not found.");
+
+            const user = JSON.parse(userJson);
+
+            if(user.pass === pass) {
+                localStorage.setItem('currentUser', acc);
+                window.location.href = 'home.html';
+            } else {
+                alert("❌ ACCESS DENIED: Incorrect Password.");
+            }
+        }
+
+        function forgotPass() {
+            const acc = prompt("Enter your 10-digit Account Number:");
+            if(!acc) return;
+            
+            const userJson = localStorage.getItem('user_' + acc);
+            if(userJson) {
+                const user = JSON.parse(userJson);
+                alert("🔐 RECOVERY: Hello " + user.username + ", your password is: " + user.pass);
+            } else {
+                alert("❌ Account not found.");
+            }
+        }
+        if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => console.log("Aurora Security System: Active"))
+    .catch(err => console.log("System Error", err));
+}
+
+    </script>
+</body>
+</html>

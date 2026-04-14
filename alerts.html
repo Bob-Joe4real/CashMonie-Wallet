@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Notifications | Cash Monie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#00D283">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+
+    <style>
+        :root { 
+            --bg-dark: #0B0E11; 
+            --card-glass: rgba(255, 255, 255, 0.05);
+            --accent-green: #00D283;
+            --text-muted: #8E9AAF;
+        }
+
+        * { box-sizing: border-box; }
+        body { background: var(--bg-dark); color: white; margin: 0; padding: 20px; font-family: 'Roboto', sans-serif; overflow-x: hidden; }
+
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; padding-top: 10px; }
+        .back-btn { text-decoration: none; color: white; font-size: 22px; font-weight: 900; transition: 0.3s; }
+        .back-btn:active { transform: scale(0.8); color: var(--accent-green); }
+        
+        .page-title { font-size: 16px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-green); }
+
+        /* --- ALERT ITEMS --- */
+        .alert-item { 
+            background: var(--card-glass); padding: 22px; border-radius: 22px; 
+            margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.03);
+            display: flex; gap: 18px; align-items: flex-start;
+            animation: slideIn 0.5s ease-out forwards;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideIn { 
+            from { opacity: 0; transform: translateX(20px); } 
+            to { opacity: 1; transform: translateX(0); } 
+        }
+
+        .icon-box { 
+            width: 48px; height: 48px; border-radius: 16px; 
+            background: rgba(0, 210, 131, 0.1); display: flex; 
+            flex-shrink: 0; align-items: center; justify-content: center; font-size: 22px;
+            border: 1px solid rgba(0, 210, 131, 0.1);
+        }
+
+        .alert-content { flex: 1; }
+        .alert-title { font-size: 15px; font-weight: 800; margin: 0 0 6px 0; color: #fff; }
+        .alert-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin: 0; }
+        .alert-time { font-size: 10px; color: var(--accent-green); font-weight: 800; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* --- STATES --- */
+        .empty-state { text-align: center; margin-top: 120px; display: none; }
+        .empty-icon { font-size: 60px; opacity: 0.15; margin-bottom: 15px; }
+        
+        .clear-all { 
+            text-align: center; margin-top: 30px; font-size: 12px; 
+            color: var(--text-muted); font-weight: 700; text-decoration: underline; 
+            cursor: pointer; opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="home.html" class="back-btn">✕</a>
+        <span class="page-title">Alert Center</span>
+    </div>
+
+    <div id="alertList">
+        <div class="alert-item">
+            <div class="icon-box" style="background: rgba(255, 255, 255, 0.05);">📢</div>
+            <div class="alert-content">
+                <p class="alert-title">Aurora Network Active</p>
+                <p class="alert-desc">Welcome to the core interface. Your biometric and neural links are secured by De-Joe Tech protocols.</p>
+                <p class="alert-time">System Message</p>
+            </div>
+        </div>
+
+        </div>
+
+    <div id="emptyMsg" class="empty-state">
+        <div class="empty-icon">🔔</div>
+        <p style="color: var(--text-muted); font-weight: 800; font-size: 14px;">CLEAR HORIZON<br><span style="font-weight:400; font-size:11px; opacity:0.6;">No pending alerts</span></p>
+    </div>
+
+    <div class="clear-all" onclick="clearAll()">Clear all notifications</div>
+
+    <script>
+        // --- 1. DATA SYNC ---
+        const activeAcc = localStorage.getItem('session');
+        const userData = JSON.parse(localStorage.getItem('user_' + activeAcc));
+
+        function loadAlerts() {
+            const list = document.getElementById('alertList');
+            
+            // Mark as read immediately on open
+            localStorage.setItem('has_alerts', 'false');
+
+            if (userData && userData.history) {
+                // We take the transaction history and show them as alerts
+                userData.history.forEach((trx, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'alert-item';
+                    item.style.animationDelay = (index * 0.1) + 's';
+                    
+                    item.innerHTML = `
+                        <div class="icon-box">💰</div>
+                        <div class="alert-content">
+                            <p class="alert-title">${trx.title}</p>
+                            <p class="alert-desc">Confirmation of ${trx.amt} on account ${activeAcc}. Transaction successful.</p>
+                            <p class="alert-time">${trx.date}</p>
+                        </div>
+                    `;
+                    list.prepend(item); // Put newest alerts at the top
+                });
+            }
+        }
+
+        // --- 2. ACTIONS ---
+        function clearAll() {
+            if(confirm("Purge alert history?")) {
+                document.getElementById('alertList').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('alertList').innerHTML = '';
+                    document.getElementById('emptyMsg').style.display = 'block';
+                    document.querySelector('.clear-all').style.display = 'none';
+                }, 400);
+            }
+        }
+
+        window.onload = loadAlerts;
+    </script>
+</body>
+</html>

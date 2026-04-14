@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Transactions | Cash Monie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        :root { --bg: #0B0E11; --accent: #00D283; --card: #1A1D21; --text-muted: #8E9AAF; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: white; font-family: 'Roboto', sans-serif; margin: 0; padding: 20px; padding-bottom: 80px; }
+        
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .back-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; }
+        
+        .history-container { background: var(--card); border-radius: 20px; border: 1px solid rgba(255,255,255,0.03); }
+        
+        .t-row { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 18px 15px; border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: 0.2s;
+        }
+        .t-row:active { background: rgba(255,255,255,0.05); }
+        .t-row:last-child { border-bottom: none; }
+
+        .t-info { display: flex; gap: 12px; align-items: center; }
+        .t-icon { 
+            width: 42px; height: 42px; border-radius: 12px; 
+            display: flex; align-items: center; justify-content: center; font-size: 20px; 
+        }
+        .icon-credit { background: rgba(0, 210, 131, 0.1); color: var(--accent); }
+        .icon-debit { background: rgba(255, 94, 94, 0.1); color: #FF5E5E; }
+        
+        .t-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+        .t-date { font-size: 10px; color: var(--text-muted); font-weight: 500; }
+        
+        .t-amt { text-align: right; font-weight: 900; font-size: 14px; letter-spacing: -0.5px; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 13px; }
+        
+        .status-pill { font-size: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.1); margin-left: 5px; vertical-align: middle; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='home.html'">❮</button>
+        <h2 style="margin:0; font-size: 18px; font-weight: 900;">Ledger History</h2>
+    </div>
+
+    <div class="history-container" id="historyList">
+        </div>
+
+    <script>
+        window.onload = () => {
+            const currentAcc = localStorage.getItem('currentUser');
+            const userData = JSON.parse(localStorage.getItem('user_' + currentAcc));
+            const container = document.getElementById('historyList');
+
+            if (!userData || !userData.transactions || userData.transactions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 40px; margin-bottom: 10px;">📉</div>
+                        No records found in your vault.
+                    </div>`;
+                return;
+            }
+
+            // Note: We do NOT use .reverse() because the Master Engine 
+            // already uses .unshift() to keep newest items at the top [0].
+            userData.transactions.forEach((t, index) => {
+                const isCredit = t.type === "Credit";
+                const row = document.createElement('div');
+                row.className = 't-row';
+                
+                // Add click event to view this specific receipt
+                row.onclick = () => {
+                    localStorage.setItem('lastReceipt', JSON.stringify(t));
+                    window.location.href = 'receipt.html';
+                };
+
+                row.innerHTML = `
+                    <div class="t-info">
+                        <div class="t-icon ${isCredit ? 'icon-credit' : 'icon-debit'}">
+                            ${isCredit ? '📥' : '📤'}
+                        </div>
+                        <div>
+                            <div class="t-title">${t.title} <span class="status-pill">${t.status}</span></div>
+                            <div class="t-date">${t.date}</div>
+                        </div>
+                    </div>
+                    <div class="t-amt" style="color: ${isCredit ? '#00D283' : '#FF5E5E'}">
+                        ${isCredit ? '+' : '-'}₦${t.amount.toLocaleString(undefined, {minimumFractionDigits: 2})}
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        };
+    </script>
+</body>
+</html>

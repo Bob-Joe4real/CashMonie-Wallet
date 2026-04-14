@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FX Protocol | Cash Monie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        :root { 
+            --neon-cyan: #00F2FF; --electric-purple: #BC00FF; --bg-dark: #0B0E11; 
+            --card-glass: rgba(255, 255, 255, 0.05); --text-muted: #8E9AAF;
+        }
+
+        * { box-sizing: border-box; font-family: 'Roboto', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-dark); color: #fff; margin: 0; padding: 20px; overflow-x: hidden; }
+
+        .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; padding-top: 10px; }
+        .back-btn { text-decoration: none; color: var(--neon-cyan); font-size: 24px; font-weight: 900; }
+        
+        .fx-container { position: relative; perspective: 1000px; }
+
+        /* The Main Exchange Card */
+        .exchange-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 30px;
+            padding: 25px; backdrop-filter: blur(20px); box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .input-box {
+            background: rgba(0,0,0,0.4); border-radius: 20px; padding: 20px;
+            border: 1px solid rgba(255,255,255,0.05); margin-bottom: 15px; position: relative;
+        }
+        .input-box label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; display: block; margin-bottom: 10px; }
+        .input-box input { 
+            width: 80%; background: none; border: none; color: #fff; font-size: 28px; 
+            font-weight: 900; outline: none; 
+        }
+        .currency-label { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-weight: 900; color: var(--neon-cyan); font-size: 18px; }
+
+        /* Animated Swap Circle */
+        .swap-circle {
+            width: 50px; height: 50px; background: var(--bg-dark); 
+            border: 2px solid var(--neon-cyan); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: -35px auto 10px auto; z-index: 10; position: relative;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.3); color: var(--neon-cyan);
+            font-size: 20px; cursor: pointer; transition: 0.3s;
+        }
+        .swap-circle:active { transform: rotate(180deg) scale(0.9); }
+
+        .rate-badge {
+            background: rgba(0, 210, 131, 0.1); color: #00D283;
+            padding: 8px 15px; border-radius: 50px; font-size: 11px;
+            font-weight: 800; display: inline-block; margin-bottom: 25px;
+            border: 1px solid rgba(0, 210, 131, 0.2);
+        }
+
+        .btn-convert {
+            width: 100%; padding: 22px; border-radius: 20px; border: none;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--electric-purple));
+            color: #000; font-weight: 900; font-size: 16px; text-transform: uppercase;
+            letter-spacing: 2px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 10px 30px rgba(0, 242, 255, 0.2);
+        }
+        .btn-convert:active { transform: scale(0.97); }
+
+        .info-footer { margin-top: 25px; text-align: center; color: var(--text-muted); font-size: 11px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="home.html" class="back-btn">←</a>
+        <h2 style="margin:0; font-size: 18px; font-weight: 900; letter-spacing: 1px;">FX PROTOCOL</h2>
+        <div style="width:24px"></div>
+    </div>
+
+    <center><div class="rate-badge">LIVE: 1 USD = <span id="rateSpan">₦1,450.00</span></div></center>
+
+    <div class="fx-container">
+        <div class="exchange-card">
+            <div class="input-box">
+                <label>You Send (Debit)</label>
+                <input type="number" id="nairaInput" placeholder="0.00" oninput="calculateExchange()">
+                <span class="currency-label">NGN</span>
+            </div>
+
+            <div class="swap-circle">⇅</div>
+
+            <div class="input-box" style="border-color: rgba(188, 0, 255, 0.2);">
+                <label>You Receive (Credit)</label>
+                <input type="number" id="usdOutput" placeholder="0.00" readonly>
+                <span class="currency-label" style="color: var(--electric-purple);">USD</span>
+            </div>
+
+            <button class="btn-convert" onclick="processSwap()">Execute Exchange</button>
+        </div>
+    </div>
+
+    <div class="info-footer">
+        Transactions are processed at mid-market rates.<br>
+        Powered by <b>Aurora Master Engine</b>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const RATE = (typeof AURORA_CONFIG !== 'undefined') ? AURORA_CONFIG.FX_RATE : 1450.00;
+
+        window.onload = () => {
+            document.getElementById('rateSpan').innerText = "₦" + RATE.toLocaleString();
+        };
+
+        function calculateExchange() {
+            const naira = document.getElementById('nairaInput').value;
+            const usdField = document.getElementById('usdOutput');
+            if(naira > 0) {
+                usdField.value = (parseFloat(naira) / RATE).toFixed(2);
+            } else {
+                usdField.value = "";
+            }
+        }
+
+        function processSwap() {
+            const amt = parseFloat(document.getElementById('nairaInput').value);
+            const usdAmt = document.getElementById('usdOutput').value;
+
+            if(!amt || amt <= 0) return alert("Please enter an amount.");
+
+            // Use the Master Engine for the transaction
+            const success = Aurora.processDebit(`FX Swap: NGN to USD`, amt, "Internal Vault");
+
+            if(success) {
+                alert(`✅ EXCHANGE SUCCESSFUL!\n$${usdAmt} credited to your USD Virtual Card.`);
+                window.location.href = "receipt.html";
+            }
+        }
+    </script>
+</body>
+</html>

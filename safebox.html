@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SafeBox | Cash Monie Aurora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+
+    <style>
+        :root {
+            --neon-cyan: #00F2FF;
+            --electric-purple: #BC00FF;
+            --gold-glow: #FFD700;
+            --bg-dark: #0B0E11;
+            --card-slate: #1A1F26;
+        }
+
+        * { box-sizing: border-box; font-family: 'Roboto', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body { 
+            background: var(--bg-dark); 
+            color: white; 
+            padding: 25px; 
+            text-align: center; 
+            margin: 0;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-link { 
+            color: var(--neon-cyan); 
+            text-decoration: none; 
+            float: left; 
+            font-weight: bold; 
+            font-size: 14px;
+        }
+
+        .vault-container { margin-top: 50px; }
+
+        .vault-icon { 
+            font-size: 70px; 
+            margin-bottom: 15px; 
+            display: inline-block;
+            filter: drop-shadow(0 0 15px var(--gold-glow));
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        h2 { margin: 0; font-weight: 700; letter-spacing: -0.5px; }
+        .interest-badge { color: var(--gold-glow); font-size: 12px; font-weight: bold; background: rgba(255,215,0,0.1); padding: 5px 12px; border-radius: 20px; display: inline-block; margin: 10px 0 30px 0; }
+
+        .save-card { 
+            background: var(--card-slate); 
+            border-radius: 24px; 
+            padding: 35px 25px; 
+            border: 1px solid rgba(188, 0, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        small { color: #A0AEC0; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        #safeBal { 
+            font-size: 32px; 
+            margin: 10px 0; 
+            font-weight: 800; 
+            background: linear-gradient(90deg, #fff, var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group { margin: 25px 0; position: relative; }
+        
+        input { 
+            width: 100%; 
+            padding: 18px; 
+            border-radius: 15px; 
+            border: 1px solid #2D3748; 
+            background: #0F1217; 
+            color: white; 
+            font-size: 20px; 
+            text-align: center; 
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--electric-purple); box-shadow: 0 0 15px rgba(188, 0, 255, 0.2); }
+
+        .btn-lock { 
+            width: 100%; 
+            background: linear-gradient(90deg, var(--neon-cyan), var(--electric-purple)); 
+            color: #000; 
+            padding: 18px; 
+            border: none; 
+            border-radius: 16px; 
+            font-weight: 800; 
+            font-size: 16px; 
+            cursor: pointer; 
+            box-shadow: 0 10px 25px rgba(0, 242, 255, 0.2);
+        }
+
+        .btn-lock:active { transform: scale(0.97); }
+    </style>
+</head>
+<body>
+
+    <a href="home.html" class="back-link">← BACK</a>
+
+    <div class="vault-container">
+        <div class="vault-icon">🛡️</div>
+        <h2>SafeBox Vault</h2>
+        <div class="interest-badge">⚡ 15% ANNUAL INTEREST</div>
+    </div>
+
+    <div class="save-card">
+        <small>Total Savings + Interest</small>
+        <h2 id="safeBal">₦0.00</h2>
+        
+        <div class="input-group">
+            <input type="number" id="saveAmt" placeholder="0.00" inputmode="decimal">
+        </div>
+        <button class="btn-lock" onclick="lockFunds()">SECURE FUNDS NOW</button>
+    </div>
+
+    <script>
+        let currentSafeBal = parseFloat(localStorage.getItem('safebox_bal')) || 0;
+        
+        function updateDisplay() {
+            document.getElementById('safeBal').innerText = "₦" + currentSafeBal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4});
+        }
+
+        updateDisplay();
+
+        function lockFunds() {
+            let amt = parseFloat(document.getElementById('saveAmt').value);
+            let mainBal = parseFloat(localStorage.getItem('cash_monie_bal')) || 0;
+
+            if (amt > 0 && amt <= mainBal) {
+                // Deduct from Main
+                localStorage.setItem('cash_monie_bal', mainBal - amt);
+                // Add to SafeBox
+                currentSafeBal += amt;
+                localStorage.setItem('safebox_bal', currentSafeBal);
+                
+                alert("🔒 Transaction Secure: ₦" + amt.toLocaleString() + " added to Vault.");
+                location.reload();
+            } else {
+                alert("⚠️ Insufficient Balance in your main wallet.");
+            }
+        }
+
+        // Live Interest Engine (Saves to storage every 10 seconds to avoid lag)
+        function runInterestEngine() {
+            if (currentSafeBal > 0) {
+                const annualRate = 0.15;
+                const dailyRate = annualRate / 365;
+                const perSecondRate = dailyRate / 86400;
+                
+                setInterval(() => {
+                    currentSafeBal += (currentSafeBal * perSecondRate);
+                    updateDisplay();
+                }, 1000);
+
+                // Auto-save progress to storage every 10 seconds
+                setInterval(() => {
+                    localStorage.setItem('safebox_bal', currentSafeBal);
+                }, 10000);
+            }
+        }
+        
+        runInterestEngine();
+    </script>
+    
+    <script src="app.js"></script>
+
+</body>
+</html>

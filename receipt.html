@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Transaction Receipt | Aurora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0B0E11; --accent: #00D283; --card: #1A1D21; --text: #ffffff; --muted: #8E9AAF; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); font-family: 'Roboto', sans-serif; text-align: center; padding: 40px 25px; margin: 0; }
+        
+        .success-anim { 
+            width: 70px; height: 70px; background: rgba(0, 210, 131, 0.1); 
+            color: var(--accent); border-radius: 50%; font-size: 35px; 
+            line-height: 70px; margin: 0 auto 15px; border: 2px solid var(--accent);
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes bounceIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .receipt-card { 
+            background: var(--card); padding: 30px; border-radius: 25px; 
+            border: 1px solid rgba(255,255,255,0.05); position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-top: 20px;
+        }
+
+        .receipt-card::before, .receipt-card::after {
+            content: ""; position: absolute; width: 20px; height: 20px; 
+            background: var(--bg); border-radius: 50%; top: 50%; transform: translateY(-50%);
+        }
+        .receipt-card::before { left: -10px; }
+        .receipt-card::after { right: -10px; }
+
+        .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-top: 20px; }
+        .val { font-size: 16px; font-weight: 700; margin-top: 5px; }
+        .amt { font-size: 36px; font-weight: 900; color: var(--accent); margin: 10px 0; letter-spacing: -1px; }
+        
+        /* THE NEAT TEXT LINKS */
+        .action-container { margin-top: 35px; }
+        
+        .top-actions { 
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 10px; margin-bottom: 40px;
+        }
+
+        .text-link {
+            background: none; border: none; color: var(--text);
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            padding: 10px; text-decoration: none; display: flex; align-items: center; gap: 6px;
+        }
+
+        .text-link.share { color: #FFD700; } /* Gold for Share */
+        .text-link.download { color: var(--accent); } /* Green for PDF */
+        
+        .dashboard-link {
+            color: var(--muted); font-size: 14px; font-weight: 900;
+            text-transform: uppercase; letter-spacing: 1px; text-decoration: none;
+            display: inline-block; padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .text-link:active, .dashboard-link:active { opacity: 0.6; transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+    <div class="success-anim">✔</div>
+    <h2 style="margin:0; font-weight: 900; letter-spacing: -1px;">Transaction Successful</h2>
+    <p style="color: var(--muted); font-size: 13px; margin-top: 5px;">Vault updated successfully.</p>
+
+    <div class="receipt-card">
+        <div class="label">Amount Paid</div>
+        <div class="amt" id="rAmt">₦0.00</div>
+        
+        <div class="label">Transaction Type</div>
+        <div class="val" id="rTitle">---</div>
+        
+        <div class="label" id="destLabel">Recipient</div>
+        <div class="val" id="rDest" style="color: #00F2FF;">---</div>
+
+        <div class="label">Reference ID</div>
+        <div class="val" id="rRef" style="font-family: monospace; font-size: 12px; color: #FFD700;">---</div>
+
+        <div class="label">Date & Time</div>
+        <div class="val" id="rDate">---</div>
+    </div>
+
+    <div class="action-container">
+        <div class="top-actions">
+            <button class="text-link share" onclick="shareReceipt()">
+                <span>📲</span> Share Proof
+            </button>
+            <button class="text-link download" onclick="window.print()">
+                <span>📄</span> Download PDF
+            </button>
+        </div>
+
+        <a href="home.html" class="dashboard-link">Back to Dashboard</a>
+    </div>
+
+    <script>
+        window.onload = () => {
+            const rawData = localStorage.getItem('lastReceipt');
+            const currentAcc = localStorage.getItem('currentUser');
+
+            if(rawData) {
+                const data = JSON.parse(rawData);
+                document.getElementById('rAmt').innerText = "₦" + parseFloat(data.amount).toLocaleString(undefined, {minimumFractionDigits: 2});
+                document.getElementById('rTitle').innerText = data.title || "Aurora Payment";
+                document.getElementById('rDate').innerText = data.date || new Date().toLocaleString();
+                document.getElementById('rRef').innerText = data.ref || ("AUR-" + Math.floor(Math.random() * 90000000 + 10000000));
+                
+                const recipientDisplay = document.getElementById('rDest');
+                if(data.recipient) {
+                    recipientDisplay.innerText = data.recipient;
+                } else {
+                    document.getElementById('destLabel').style.display = 'none';
+                    recipientDisplay.style.display = 'none';
+                }
+
+                window.senderAcc = currentAcc || "9133588595"; 
+            } else {
+                window.location.href = 'home.html';
+            }
+        };
+
+        function shareReceipt() {
+            const ref = document.getElementById('rRef').innerText;
+            const amt = document.getElementById('rAmt').innerText;
+            const title = document.getElementById('rTitle').innerText;
+            const recipient = document.getElementById('rDest').innerText;
+            const senderAcc = window.senderAcc;
+
+            const shareText = `💎 AURORA ALERT: SUCCESS\n` +
+                              `--------------------------\n` +
+                              `FROM: ${senderAcc}\n` +
+                              `TYPE: ${title}\n` +
+                              `AMOUNT: ${amt}\n` +
+                              `TO: ${recipient}\n` +
+                              `REF: ${ref}\n` +
+                              `STATUS: COMPLETED\n` +
+                              `--------------------------\n` +
+                              `De-Wise Learning Field Institute`;
+
+            if (navigator.share) {
+                navigator.share({ title: 'Aurora Receipt', text: shareText }).catch(() => launchSMS(recipient, shareText));
+            } else {
+                launchSMS(recipient, shareText);
+            }
+        }
+
+        function launchSMS(phone, message) {
+            let target = phone;
+            if(!target || isNaN(target.replace(/\s/g, '')) || target.length < 10) {
+                target = prompt("Enter Recipient's Phone Number:", "080...");
+            }
+            if(target) {
+                window.location.href = `sms:${target.replace(/\s/g, '')}?body=${encodeURIComponent(message)}`;
+            }
+        }
+    </script>
+</body>
+</html>

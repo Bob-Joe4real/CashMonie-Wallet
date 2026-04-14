@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Cards | Cash Monie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#00D283">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+
+    <style>
+        :root { 
+            --bg-dark: #0B0E11; 
+            --accent: #00D283;
+            --gold: #FFD700;
+            --card-gradient: linear-gradient(135deg, #1e1e1e 0%, #111 100%);
+            --text-muted: #8E9AAF;
+        }
+
+        body { background: var(--bg-dark); color: white; margin: 0; padding: 20px; font-family: 'Roboto', sans-serif; padding-bottom: 100px; overflow-x: hidden; }
+
+        .header { margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
+        .page-title { font-size: 22px; font-weight: 900; letter-spacing: -1px; }
+
+        /* --- THE VIRTUAL CARD --- */
+        .v-card {
+            width: 100%; height: 210px;
+            background: var(--card-gradient); border-radius: 24px;
+            padding: 25px; position: relative; overflow: hidden;
+            border: 1px solid rgba(255,215,0,0.15);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            margin-bottom: 30px; transition: 0.5s ease;
+        }
+
+        .v-card::after {
+            content: ''; position: absolute; top: -50%; right: -20%; width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(0, 210, 131, 0.08) 0%, transparent 70%);
+        }
+
+        .chip { width: 45px; height: 32px; background: linear-gradient(45deg, #d4af37, #f9f295); border-radius: 6px; margin-bottom: 25px; position: relative; z-index: 2; }
+        
+        .card-no { font-size: 20px; font-weight: 700; letter-spacing: 4px; margin-bottom: 20px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); position: relative; z-index: 2; }
+        
+        .card-details { display: flex; gap: 35px; position: relative; z-index: 2; }
+        .detail-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
+        .detail-val { font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+
+        .brand-logo { position: absolute; bottom: 25px; right: 25px; font-weight: 900; font-size: 18px; color: rgba(255,255,255,0.9); font-style: italic; }
+
+        /* --- CONTROLS --- */
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .ctrl-btn { 
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); 
+            padding: 18px; border-radius: 18px; text-align: center; color: white; cursor: pointer; transition: 0.3s;
+        }
+        .ctrl-btn span { display: block; font-size: 22px; margin-bottom: 8px; }
+
+        .status-box { 
+            background: rgba(0, 210, 131, 0.06); padding: 18px; border-radius: 20px; 
+            border: 1px solid rgba(0, 210, 131, 0.3); display: flex; 
+            justify-content: space-between; align-items: center; 
+        }
+
+        /* --- NAVIGATION --- */
+        nav { 
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 75px;
+            background: var(--bg-dark); border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex; justify-content: space-around; align-items: center; z-index: 1000;
+        }
+        .nav-item { text-align: center; text-decoration: none; font-size: 10px; color: var(--text-muted); font-weight: 800; }
+        .nav-item.active { color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="page-title">Virtual Cards</div>
+        <div style="font-size: 24px; color: var(--gold);">✨</div>
+    </div>
+
+    <div class="v-card" id="vCard">
+        <div class="chip"></div>
+        <div class="card-no" id="cardNum">**** **** **** 8595</div>
+        
+        <div class="card-details">
+            <div>
+                <p class="detail-label">Card Holder</p>
+                <p class="detail-val" id="holderName">AGENT USER</p>
+            </div>
+            <div>
+                <p class="detail-label">Expires</p>
+                <p class="detail-val">08/29</p>
+            </div>
+            <div>
+                <p class="detail-label">CVV</p>
+                <p class="detail-val" id="cvvVal">***</p>
+            </div>
+        </div>
+        
+        <div class="brand-logo">VISA</div>
+    </div>
+
+    <div class="controls">
+        <div class="ctrl-btn" onclick="revealDetails()">
+            <span id="eyeIcon">👁️</span>
+            <div id="eyeText" style="font-size: 11px; font-weight: 800;">Show Info</div>
+        </div>
+        <div class="ctrl-btn" id="freezeBtn" onclick="freezeCard()">
+            <span id="freezeIcon">❄️</span>
+            <div id="freezeText" style="font-size: 11px; font-weight: 800;">Freeze Card</div>
+        </div>
+    </div>
+
+    <div class="status-box">
+        <div>
+            <div style="font-size: 13px; font-weight: 900;">Card Balance</div>
+            <div id="statusLabel" style="font-size: 11px; color: var(--accent); font-weight: 700;">Active & Ready</div>
+        </div>
+        <div style="font-size: 20px; font-weight: 900; color: var(--accent);">$42.50</div>
+    </div>
+
+    <button onclick="alert('Creating new NGN Card Protocol...')" style="width: 100%; margin-top: 25px; background: transparent; border: 2px dashed rgba(255,255,255,0.1); color: var(--text-muted); padding: 18px; border-radius: 20px; font-weight: 800; font-size: 13px;">+ Create New Virtual Card</button>
+
+    <nav>
+        <a href="home.html" class="nav-item">🏠<br>Home</a>
+        <a href="rewards.html" class="nav-item">💎<br>Rewards</a>
+        <a href="finance.html" class="nav-item">📊<br>Finance</a>
+        <a href="cards.html" class="nav-item active">💳<br>Cards</a>
+        <a href="me.html" class="nav-item">👤<br>Me</a>
+    </nav>
+
+    <script>
+    // --- 1. SESSION SYNC ---
+    const activeAcc = localStorage.getItem('session'); // FIXED: Matches index.html and home.html
+    const userData = JSON.parse(localStorage.getItem('user_' + activeAcc)) || null;
+
+    let isRevealed = false;
+    let isFrozen = false;
+
+    // --- 2. INITIALIZE ---
+    window.onload = () => {
+        if (userData) {
+            // FIXED: Dynamically update card holder name
+            document.getElementById('holderName').innerText = userData.name.toUpperCase();
+        } else {
+            window.location.href = 'index.html';
+        }
+    };
+
+    // --- 3. SECURE REVEAL ENGINE ---
+    function revealDetails() {
+        if (!isRevealed) {
+            const pinCheck = prompt("SECURITY PROTOCOL: Enter Transaction PIN to view card details:");
+            
+            // FIXED: Checking against userData.pin correctly
+            if (pinCheck === userData.pin) {
+                document.getElementById('cardNum').innerText = "4532 8812 9021 8595";
+                document.getElementById('cvvVal').innerText = "419";
+                document.getElementById('eyeIcon').innerText = "🔒";
+                document.getElementById('eyeText').innerText = "Hide Info";
+                isRevealed = true;
+                
+                // Auto-security timeout (20 seconds)
+                setTimeout(() => { if(isRevealed) revealDetails(); }, 20000);
+            } else if (pinCheck !== null) {
+                alert("❌ ACCESS DENIED: Invalid Security PIN.");
+            }
+        } else {
+            document.getElementById('cardNum').innerText = "**** **** **** 8595";
+            document.getElementById('cvvVal').innerText = "***";
+            document.getElementById('eyeIcon').innerText = "👁️";
+            document.getElementById('eyeText').innerText = "Show Info";
+            isRevealed = false;
+        }
+    }
+
+    // --- 4. FREEZE ENGINE ---
+    function freezeCard() {
+        const card = document.getElementById('vCard');
+        const fText = document.getElementById('freezeText');
+        const fIcon = document.getElementById('freezeIcon');
+        const sLabel = document.getElementById('statusLabel');
+
+        if (!isFrozen) {
+            if(confirm("Freeze this card? All future transactions will be declined.")) {
+                card.style.opacity = "0.4";
+                card.style.filter = "grayscale(1) blur(1px)";
+                fText.innerText = "Unfreeze Card";
+                fIcon.innerText = "🔥";
+                sLabel.innerText = "Frozen & Locked";
+                sLabel.style.color = "#FF5E5E";
+                isFrozen = true;
+            }
+        } else {
+            card.style.opacity = "1";
+            card.style.filter = "none";
+            fText.innerText = "Freeze Card";
+            fIcon.innerText = "❄️";
+            sLabel.innerText = "Active & Ready";
+            sLabel.style.color = "var(--accent)";
+            isFrozen = false;
+        }
+    }
+</script>
+
+</body>
+</html>

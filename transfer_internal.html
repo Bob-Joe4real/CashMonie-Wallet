@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Transfer | Aurora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0B0E11; --accent: #00D283; --card: #1A1D21; --text: #ffffff; }
+        body { background: var(--bg); color: var(--text); font-family: 'Roboto', sans-serif; margin: 0; padding: 20px; }
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; }
+        .back-btn { font-size: 24px; text-decoration: none; color: var(--text); }
+        .input-box { background: var(--card); border: 1px solid rgba(255,255,255,0.1); padding: 20px; border-radius: 20px; margin-bottom: 20px; }
+        label { display: block; font-size: 11px; color: var(--accent); margin-bottom: 10px; font-weight: 700; text-transform: uppercase; }
+        input { width: 100%; background: transparent; border: none; color: white; font-size: 18px; font-weight: 700; outline: none; }
+        #recipientName { font-size: 13px; color: #FFD700; margin-top: 10px; display: none; }
+        .confirm-btn { width: 100%; background: var(--accent); color: #000; border: none; padding: 18px; border-radius: 15px; font-weight: 900; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="home.html" class="back-btn">←</a>
+        <h2 style="margin:0; font-size: 18px;">INTERNAL TRANSFER</h2>
+    </div>
+
+    <div class="input-box">
+        <label>Recipient Account</label>
+        <input type="number" id="targetAcc" placeholder="0000000000" oninput="lookupUser()">
+        <div id="recipientName"></div>
+    </div>
+
+    <div class="input-box">
+        <label>Amount (₦)</label>
+        <input type="number" id="amount" placeholder="0.00">
+    </div>
+
+    <button class="confirm-btn" onclick="processInternalTransfer()">Authorize Transfer</button>
+
+    <script>
+        function lookupUser() {
+            const acc = document.getElementById('targetAcc').value;
+            const nameDisplay = document.getElementById('recipientName');
+            if(acc.length === 10) {
+                const targetData = JSON.parse(localStorage.getItem('user_' + acc));
+                if(targetData) {
+                    nameDisplay.innerText = "✅ Recipient: " + targetData.username;
+                    nameDisplay.style.display = "block";
+                    nameDisplay.style.color = "#FFD700";
+                } else {
+                    nameDisplay.innerText = "❌ User not found";
+                    nameDisplay.style.display = "block";
+                    nameDisplay.style.color = "red";
+                }
+            } else { nameDisplay.style.display = "none"; }
+        }
+
+        function processInternalTransfer() {
+            const senderAcc = localStorage.getItem('currentUser');
+            const targetAcc = document.getElementById('targetAcc').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            
+            const sender = JSON.parse(localStorage.getItem('user_' + senderAcc));
+            const receiver = JSON.parse(localStorage.getItem('user_' + targetAcc));
+
+            if(!receiver) { alert("Invalid recipient account."); return; }
+            if(isNaN(amount) || amount <= 0) { alert("Enter a valid amount."); return; }
+            if(sender.balance < amount) { alert("Insufficient funds."); return; }
+            if(senderAcc === targetAcc) { alert("Cannot send to yourself."); return; }
+
+            const pin = prompt("Enter 4-Digit Transaction PIN:");
+            if(pin !== String(sender.pin)) { alert("Incorrect PIN!"); return; }
+
+            // EXECUTE TRANSFER
+            sender.balance -= amount;
+            receiver.balance += amount;
+
+            // LOG FOR SENDER (Receipt Object)
+            const newTrx = {
+                title: "Internal Transfer",
+                amount: amount,
+                recipient: receiver.username,
+                details: `To: ${receiver.username} (${targetAcc})`,
+                date: new Date().toLocaleString(),
+                ref: "INT-" + Date.now().toString().slice(-6)
+            };
+
+            if(!sender.history) sender.history = [];
+            sender.history.unshift(newTrx);
+
+            // LOG FOR RECEIVER
+            if(!receiver.history) receiver.history = [];
+            receiver.history.unshift({
+                title: "Credit Received",
+                amount: amount,
+                details: `From: ${sender.username}`,
+                date: new Date().toLocaleString()
+            });
+
+            // SAVE DATA
+            localStorage.setItem('user_' + senderAcc, JSON.stringify(sender));
+            localStorage.setItem('user_' + targetAcc, JSON.stringify(receiver));
+            localStorage.setItem('lastReceipt', JSON.stringify(newTrx));
+            localStorage.setItem('has_alerts', 'true');
+
+            window.location.href = 'receipt.html';
+        }
+    </script>
+</body>
+</html>

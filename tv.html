@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TV Cable | Cash Monie Aurora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --neon-cyan: #00F2FF; --electric-purple: #BC00FF; --bg-dark: #030712; --card-glass: rgba(255, 255, 255, 0.03); --border: rgba(255, 255, 255, 0.08); --text-muted: #94a3b8; }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: radial-gradient(circle at top right, #1e1b4b, #030712); color: white; margin: 0; padding: 25px; min-height: 100vh; }
+        .back-btn { text-decoration: none; color: var(--neon-cyan); font-size: 11px; font-weight: 800; text-transform: uppercase; border: 1px solid var(--border); padding: 8px 15px; border-radius: 12px; background: var(--card-glass); display: inline-block; margin-bottom: 25px; }
+        
+        .provider-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 25px; }
+        .provider-item { background: var(--card-glass); border: 1px solid var(--border); padding: 15px 5px; border-radius: 15px; text-align: center; cursor: pointer; opacity: 0.6; transition: 0.3s; }
+        .provider-item.active { border-color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); opacity: 1; }
+        .provider-item img { width: 40px; height: 40px; object-fit: contain; margin-bottom: 5px; border-radius: 8px; }
+        .provider-item span { display: block; font-size: 9px; font-weight: 800; text-transform: uppercase; }
+
+        .tv-card { background: var(--card-glass); padding: 30px 20px; border-radius: 28px; border: 1px solid var(--border); }
+        label { display: block; font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; font-weight: 800; }
+        select, input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border); padding: 18px; border-radius: 16px; color: white; font-weight: 700; outline: none; margin-bottom: 20px; }
+        .proc-btn { width: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--electric-purple)); border: none; padding: 22px; border-radius: 20px; color: #000; font-weight: 900; text-transform: uppercase; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <a href="home.html" class="back-btn">← TERMINAL</a>
+    <h2>TV Utility</h2>
+
+    <div class="provider-grid">
+        <div class="provider-item active" onclick="setProvider(this, 'DSTV')"><img src="./Dstv.png"><span>DSTV</span></div>
+        <div class="provider-item" onclick="setProvider(this, 'GOTV')"><img src="./Gotv.png"><span>GOTV</span></div>
+        <div class="provider-item" onclick="setProvider(this, 'STARTIMES')"><img src="./Startime.png"><span>STARTIMES</span></div>
+    </div>
+
+    <div class="tv-card">
+        <label>SmartCard / IUC Number</label>
+        <input type="number" id="iucNum" placeholder="10-Digit Number">
+
+        <label>Select Bouquet Plan</label>
+        <select id="tvPlan">
+            <option value="3500" data-name="GOTV Smallie">GOTV Smallie - ₦3,500</option>
+            <option value="6500" data-name="GOTV Jinja">GOTV Jinja - ₦6,500</option>
+            <option value="12000" data-name="DSTV Compact">DSTV Compact - ₦12,000</option>
+            <option value="25000" data-name="DSTV Premium">DSTV Premium - ₦25,000</option>
+        </select>
+
+        <button class="proc-btn" onclick="paySubscription()">Renew Subscription</button>
+    </div>
+
+    <script>
+        let selectedProvider = "DSTV";
+
+        function setProvider(el, name) {
+            document.querySelectorAll('.provider-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            selectedProvider = name;
+        }
+
+        function paySubscription() {
+            const iuc = document.getElementById('iucNum').value;
+            const select = document.getElementById('tvPlan');
+            const price = parseFloat(select.value);
+            const planName = select.options[select.selectedIndex].getAttribute('data-name');
+            
+            const activeAcc = localStorage.getItem('currentUser');
+            const user = JSON.parse(localStorage.getItem('user_' + activeAcc));
+
+            if (!iuc || iuc.length < 10) { alert("⚠️ Enter a valid 10-digit IUC."); return; }
+            if (user.balance < price) { alert("❌ Insufficient Funds."); return; }
+
+            const pin = prompt(`Authorize ₦${price.toLocaleString()} for ${selectedProvider} (${planName})?\nEnter PIN:`);
+            
+            if (pin === String(user.pin)) {
+                user.balance -= price;
+                
+                const newTrx = {
+                    title: `${selectedProvider} Sub`,
+                    amount: price,
+                    recipient: iuc,
+                    details: planName,
+                    date: new Date().toLocaleString(),
+                    ref: "TV-" + Date.now().toString().slice(-6)
+                };
+
+                if(!user.history) user.history = [];
+                user.history.unshift(newTrx);
+                
+                localStorage.setItem('user_' + activeAcc, JSON.stringify(user));
+                localStorage.setItem('lastReceipt', JSON.stringify(newTrx));
+                localStorage.setItem('has_alerts', 'true');
+                
+                window.location.href = 'receipt.html';
+            } else if (pin !== null) {
+                alert("❌ Authentication Failed.");
+            }
+        }
+    </script>
+</body>
+</html>

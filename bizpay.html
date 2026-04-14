@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BizPay | Cash Monie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        :root { 
+            --neon-cyan: #00F2FF;
+            --accent-green: #00D283;
+            --bg-dark: #030712; 
+            --card-glass: rgba(255, 255, 255, 0.03);
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body { 
+            background: var(--bg-dark); 
+            color: #fff; 
+            margin: 0; 
+            padding: 25px; 
+            animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: radial-gradient(circle at top left, #0f172a, #030712);
+            min-height: 100vh;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+        .back-btn { 
+            text-decoration: none; 
+            color: var(--neon-cyan); 
+            font-size: 11px; 
+            font-weight: 800; 
+            text-transform: uppercase; 
+            letter-spacing: 2px;
+            border: 1px solid var(--border);
+            padding: 8px 15px;
+            border-radius: 12px;
+            background: var(--card-glass);
+        }
+
+        h2 { font-weight: 900; letter-spacing: -1px; margin: 10px 0; font-size: 26px; color: #fff; }
+
+        /* QR Scanner Animation */
+        .scan-container {
+            width: 100%;
+            height: 220px;
+            background: rgba(0, 242, 255, 0.02);
+            border: 2px dashed rgba(0, 242, 255, 0.2);
+            border-radius: 28px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 30px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+
+        .scan-line {
+            position: absolute;
+            width: 90%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+            box-shadow: 0 0 20px var(--neon-cyan);
+            top: 0;
+            animation: scanMove 3.5s infinite ease-in-out;
+        }
+
+        @keyframes scanMove {
+            0% { top: 5%; opacity: 0.2; }
+            50% { top: 90%; opacity: 1; }
+            100% { top: 5%; opacity: 0.2; }
+        }
+
+        .scan-text { color: var(--text-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 3px; text-align: center; z-index: 2; }
+        .scan-icon { font-size: 40px; display: block; margin-bottom: 15px; filter: drop-shadow(0 0 10px rgba(0, 242, 255, 0.3)); }
+
+        /* Form Styling */
+        label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; display: block; font-weight: 800; margin-left: 5px; }
+        
+        input { 
+            width: 100%; 
+            padding: 20px; 
+            background: var(--card-glass); 
+            border: 1px solid var(--border); 
+            border-radius: 20px; 
+            color: #fff; 
+            font-size: 16px; 
+            margin-bottom: 20px; 
+            outline: none; 
+            transition: 0.3s;
+            backdrop-filter: blur(15px);
+        }
+
+        input:focus { border-color: var(--neon-cyan); background: rgba(255,255,255,0.06); }
+
+        .pay-btn { 
+            width: 100%; 
+            background: #fff; 
+            color: #000; 
+            padding: 22px; 
+            border: none; 
+            border-radius: 22px; 
+            font-weight: 900; 
+            font-size: 14px; 
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 10px;
+        }
+
+        .pay-btn:active { transform: scale(0.95); background: var(--neon-cyan); }
+
+        .divider { text-align: center; color: var(--text-muted); font-size: 9px; font-weight: 900; margin: 20px 0; text-transform: uppercase; letter-spacing: 3px; position: relative; }
+        .divider::before, .divider::after { content: ""; position: absolute; top: 50%; width: 25%; height: 1px; background: var(--border); }
+        .divider::before { left: 0; } .divider::after { right: 0; }
+        
+        .bal-hint { text-align: center; margin-top: 30px; font-size: 11px; color: var(--text-muted); font-weight: 800; letter-spacing: 1px; }
+        #currentBalDisp { color: var(--accent-green); margin-left: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="home.html" class="back-btn">← Vault</a>
+        <span style="font-size: 10px; font-weight: 900; color: var(--text-muted); letter-spacing: 1px;">ACTIVE NODE</span>
+    </div>
+    
+    <h2>BizPay Merchant</h2>
+
+    <div class="scan-container" onclick="alert('📸 Protocol: Accessing Optical Sensor...')">
+        <div class="scan-line"></div>
+        <div class="scan-text">
+            <span class="scan-icon">🔳</span>
+            SCAN TERMINAL QR
+        </div>
+    </div>
+    
+    <div class="divider">MANUAL ENTRY</div>
+    
+    <label>Terminal ID</label>
+    <input type="number" id="mCode" placeholder="6-Digit Merchant Code">
+    
+    <label>Amount (₦)</label>
+    <input type="number" id="mAmt" placeholder="0.00">
+    
+    <button class="pay-btn" onclick="payBiz()">Authorize Payment</button>
+
+    <div class="bal-hint">
+        VAULT LIQUIDITY: <span id="currentBalDisp">₦0.00</span>
+    </div>
+
+    <script>
+        // Sync with the Master Aurora Engine
+        function refreshDisplay() {
+            const session = localStorage.getItem('session');
+            const user = JSON.parse(localStorage.getItem('user_' + session));
+            if(user) {
+                document.getElementById('currentBalDisp').innerText = "₦" + parseFloat(user.balance).toLocaleString(undefined, {minimumFractionDigits: 2});
+            }
+        }
+
+        window.onload = refreshDisplay;
+
+        function payBiz() {
+            const code = document.getElementById('mCode').value;
+            const amt = parseFloat(document.getElementById('mAmt').value);
+            
+            const session = localStorage.getItem('session');
+            const user = JSON.parse(localStorage.getItem('user_' + session));
+
+            // Logic Protocols
+            if(code.length < 5) return alert("❌ ERROR: Invalid Merchant ID.");
+            if(isNaN(amt) || amt <= 0) return alert("❌ ERROR: Check Payment Value.");
+            if(amt > user.balance) return alert("❌ LIQUIDITY ERROR: Insufficient Balance.");
+
+            const pin = prompt(`Authorize ₦${amt.toLocaleString()} to Merchant #${code}?\nEnter Secure PIN:`);
+
+            if(pin === user.pin) {
+                // Execute Ledger Update
+                user.balance -= amt;
+                
+                const log = {
+                    title: `BizPay: #${code}`,
+                    amt: `-${amt.toFixed(2)}`,
+                    date: "Just Now",
+                    type: "minus"
+                };
+
+                if(!user.history) user.history = [];
+                user.history.unshift(log);
+                
+                localStorage.setItem('user_' + session, JSON.stringify(user));
+
+                alert(`✅ SUCCESS: Payment of ₦${amt.toLocaleString()} Authorized.`);
+                window.location.href = "home.html";
+            } else {
+                alert("❌ AUTHENTICATION FAILED.");
+            }
+        }
+        function processPayment(type, amount) {
+    // 1. Create the pending transaction
+    const pendingReceipt = {
+        type: type,
+        amount: amount,
+        date: new Date().toLocaleString()
+    };
+    
+    // 2. Save it to storage
+    localStorage.setItem('pending_receipt', JSON.stringify(pendingReceipt));
+    
+    // 3. Redirect back to Home to process
+    window.location.href = 'home.html';
+}
+
+    </script>
+
+</body>
+</html>

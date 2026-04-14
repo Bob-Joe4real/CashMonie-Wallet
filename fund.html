@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Add Money | Cash Monie Wallet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #030712; --card-glass: rgba(255, 255, 255, 0.03); --accent: #00D283; --neon-blue: #00F2FF; --text-muted: #94a3b8; --border: rgba(255, 255, 255, 0.08); }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: radial-gradient(circle at bottom left, #0f172a, #030712); color: white; margin: 0; padding: 25px; min-height: 100vh; }
+        .back-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 35px; text-decoration: none; color: white; font-weight: 800; font-size: 14px; text-transform: uppercase; }
+        .fund-card { background: var(--card-glass); padding: 30px; border-radius: 28px; border: 1px solid var(--border); margin-bottom: 30px; backdrop-filter: blur(15px); }
+        .label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; font-weight: 800; }
+        .bank-name { font-size: 18px; font-weight: 900; color: var(--neon-blue); margin: 0 0 20px 0; }
+        .acc-number { font-size: 28px; font-weight: 900; letter-spacing: 3px; display: flex; justify-content: space-between; align-items: center; font-family: 'Courier New', monospace; }
+        .copy-btn { background: var(--accent); color: #000; border: none; padding: 10px 18px; border-radius: 12px; font-size: 10px; font-weight: 900; cursor: pointer; text-transform: uppercase; }
+        .option-row { display: flex; align-items: center; gap: 18px; padding: 22px; background: var(--card-glass); border-radius: 22px; margin-top: 15px; cursor: pointer; border: 1px solid var(--border); }
+        .icon-circle { width: 50px; height: 50px; border-radius: 16px; background: rgba(0, 210, 131, 0.1); display: flex; align-items: center; justify-content: center; font-size: 22px; border: 1px solid rgba(0, 210, 131, 0.2); }
+    </style>
+</head>
+<body>
+
+    <a href="home.html" class="back-nav"><span>❮</span> Add Money</a>
+
+    <div class="fund-card">
+        <p class="label">Settlement Node</p>
+        <p class="bank-name">Cash Monie Wallet MFB</p>
+        <div class="acc-number">
+            <span id="accNo">0000000000</span>
+            <button class="copy-btn" onclick="copyAcc()">COPY</button>
+        </div>
+    </div>
+
+    <p class="label" style="margin-left: 10px;">Direct Injection</p>
+    <div class="option-row" onclick="simulateFunding()">
+        <div class="icon-circle">💰</div>
+        <div>
+            <div style="font-weight: 800; font-size: 15px;">Instant Liquidity</div>
+            <div style="font-size: 11px; color: var(--text-muted);">Inject ₦10,000 for Testing</div>
+        </div>
+    </div>
+
+    <script>
+        const activeAcc = localStorage.getItem('currentUser');
+        const user = JSON.parse(localStorage.getItem('user_' + activeAcc));
+
+        window.onload = () => {
+            if(user) {
+                document.getElementById('accNo').innerText = user.acc || "0987654321";
+            } else {
+                window.location.href = 'index.html';
+            }
+        };
+
+        function simulateFunding() {
+            const depositAmount = 10000;
+            
+            // 1. Update Balance
+            user.balance = parseFloat(user.balance) + depositAmount;
+
+            // 2. Create Receipt Object
+            const newTrx = {
+                title: "Wallet Top-up",
+                amount: depositAmount,
+                details: "Bank Transfer Credit",
+                date: new Date().toLocaleString(),
+                ref: "CR-" + Date.now().toString().slice(-6)
+            };
+
+            // 3. Add to History
+            if(!user.history) user.history = [];
+            user.history.unshift(newTrx);
+
+            // 4. Save and Redirect
+            localStorage.setItem('user_' + activeAcc, JSON.stringify(user));
+            localStorage.setItem('lastReceipt', JSON.stringify(newTrx));
+            localStorage.setItem('has_alerts', 'true');
+            
+            window.location.href = 'receipt.html';
+        }
+
+        function copyAcc() {
+            const num = document.getElementById('accNo').innerText;
+            navigator.clipboard.writeText(num).then(() => alert("Copied!"));
+        }
+    </script>
+</body>
+</html>

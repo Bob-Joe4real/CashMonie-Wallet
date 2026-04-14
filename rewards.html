@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rewards | Cash Monie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        :root { 
+            --bg-dark: #0B0E11; 
+            --accent: #00D283;
+            --diamond-blue: #00F2FF;
+            --card-glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body { background: var(--bg-dark); color: white; margin: 0; padding: 20px; font-family: 'Roboto', sans-serif; padding-bottom: 100px; }
+
+        .header { text-align: center; margin-bottom: 30px; }
+        .reward-total { font-size: 40px; font-weight: 900; color: var(--diamond-blue); margin: 10px 0; }
+        
+        /* Progress Circle */
+        .points-box {
+            background: var(--card-glass); border-radius: 25px; padding: 25px;
+            text-align: center; border: 1px solid rgba(0, 242, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .referral-card {
+            background: linear-gradient(135deg, #1A1D21 0%, #0B0E11 100%);
+            border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 20px;
+        }
+
+        .invite-link-box {
+            background: rgba(0,0,0,0.3); padding: 12px; border-radius: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 15px; border: 1px dashed var(--accent);
+        }
+
+        .share-btn {
+            background: var(--accent); color: #000; border: none;
+            padding: 15px; border-radius: 15px; width: 100%;
+            font-weight: 900; font-size: 16px; cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .task-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px; background: var(--card-glass); border-radius: 15px;
+            margin-bottom: 10px;
+        }
+
+        /* Nav Bar */
+        nav { 
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 65px;
+            background: var(--bg-dark); border-top: 1px solid rgba(128,128,128,0.2);
+            display: flex; justify-content: space-around; align-items: center; z-index: 1000;
+        }
+        .nav-item { text-align: center; text-decoration: none; font-size: 9px; color: #8E9AAF; font-weight: 700; }
+        .nav-item.active { color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <p style="font-size: 12px; color: var(--diamond-blue); font-weight: 700; letter-spacing: 2px;">TOTAL REWARDS</p>
+        <div class="reward-total">₦1,500.00</div>
+        <p style="font-size: 11px; opacity: 0.6;">You've invited 3 friends this month</p>
+    </div>
+
+    <div class="points-box">
+        <div style="font-size: 14px; font-weight: 800; margin-bottom: 5px;">Cash Monie Points (CMP)</div>
+        <div style="font-size: 24px; font-weight: 900; color: var(--accent);">450 pts</div>
+        <p style="font-size: 10px; color: #8E9AAF; margin-top: 10px;">Points can be converted to Airtime or Cash.</p>
+    </div>
+
+    <div class="referral-card">
+        <div style="font-weight: 800; font-size: 14px;">Invite Friends & Earn</div>
+        <p style="font-size: 11px; color: #8E9AAF;">Earn ₦500 for every friend who signs up and funds their wallet with at least ₦1,000.</p>
+        
+        <div class="invite-link-box">
+            <code id="refCode" style="color: var(--accent); font-weight: 700;">CASH-BOB-9595</code>
+            <span onclick="copyRef()" style="font-size: 12px; cursor: pointer; font-weight: 900;">COPY</span>
+        </div>
+        <button class="share-btn" onclick="shareInvite()">Share Invite Link</button>
+    </div>
+
+    <p style="font-size: 12px; font-weight: 800; margin: 20px 0 10px 5px;">Daily Tasks</p>
+
+    <div class="task-item">
+        <div>
+            <div style="font-size: 13px; font-weight: 700;">Daily Check-in</div>
+            <div style="font-size: 10px; color: var(--accent);">+10 Points</div>
+        </div>
+        <button style="background: var(--diamond-blue); border:none; padding: 5px 12px; border-radius: 8px; font-size: 10px; font-weight: 800;" onclick="this.innerText='Claimed'; this.disabled=true;">Claim</button>
+    </div>
+
+    <div class="task-item" style="opacity: 0.5;">
+        <div>
+            <div style="font-size: 13px; font-weight: 700;">First ₦5k Transfer</div>
+            <div style="font-size: 10px; color: var(--accent);">+50 Points</div>
+        </div>
+        <span style="font-size: 10px; font-weight: 800;">Pending</span>
+    </div>
+
+    <nav>
+        <a href="home.html" class="nav-item">🏠<br>Home</a>
+        <a href="rewards.html" class="nav-item active">💎<br>Rewards</a>
+        <a href="finance.html" class="nav-item">📊<br>Finance</a>
+        <a href="cards.html" class="nav-item">💳<br>Cards</a>
+        <a href="me.html" class="nav-item">👤<br>Me</a>
+    </nav>
+
+    <script>
+        function copyRef() {
+            const code = document.getElementById('refCode').innerText;
+            navigator.clipboard.writeText(code);
+            alert("Referral code copied to clipboard!");
+        }
+
+        function shareInvite() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Join Cash Monie Aurora',
+                    text: 'Use my code CASH-BOB-9595 to get a bonus when you sign up!',
+                    url: window.location.href,
+                });
+            } else {
+                alert("Share link copied!");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Support | Cash Monie Aurora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    
+
+    <style>
+        :root { 
+            --neon-cyan: #00F2FF;
+            --electric-purple: #BC00FF;
+            --bg-dark: #0B0E11; 
+            --card-glass: rgba(255, 255, 255, 0.05);
+            --text-muted: #8E9AAF;
+        }
+
+        body { 
+            font-family: 'Roboto', sans-serif; 
+            padding: 25px; 
+            margin: 0; 
+            background: var(--bg-dark); 
+            color: white; 
+            min-height: 100vh;
+        }
+        
+        .header { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            margin-bottom: 30px; 
+        }
+
+        .back-btn { 
+            color: var(--neon-cyan); 
+            text-decoration: none; 
+            font-size: 28px; 
+            font-weight: bold;
+        }
+
+        .chat-card { 
+            background: var(--card-glass); 
+            border-radius: 24px; 
+            padding: 20px; 
+            border: 1px solid rgba(188, 0, 255, 0.2);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            color: white;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        /* Improved active states */
+        .option-btn:active { transform: scale(0.97); }
+        .btn-cyan:active { border-color: var(--neon-cyan); background: rgba(0, 242, 255, 0.1); }
+        .btn-purple:active { border-color: var(--electric-purple); background: rgba(188, 0, 255, 0.1); }
+        .btn-gold:active { border-color: #FFD700; background: rgba(255, 215, 0, 0.1); }
+
+        .ai-box {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #161B22, #0B0E11);
+            border-left: 4px solid var(--neon-cyan);
+            line-height: 1.6;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .whatsapp-btn {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--electric-purple));
+            color: #000;
+            font-weight: 900;
+            text-align: center;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="home.html" class="back-btn">←</a>
+        <span style="font-weight: 900; font-size: 16px; letter-spacing: 2px; text-transform: uppercase;">Support Center</span>
+        <div style="width: 28px;"></div> </div>
+
+    <div class="chat-card">
+        <p style="color: var(--text-muted); font-size: 11px; letter-spacing: 1px; margin-bottom: 20px; font-weight: 700;">CHOOSE A TOPIC</p>
+        <button class="option-btn btn-cyan" onclick="showResp(1)">🔵 Transfer Failed</button>
+        <button class="option-btn btn-purple" onclick="showResp(2)">🟣 Wrong Recipient</button>
+        <button class="option-btn btn-gold" onclick="showResp(3)">🟡 Loan Assistance</button>
+    </div>
+
+    <div id="resp" class="ai-box"></div>
+
+    <script>
+        function showResp(type) {
+            const box = document.getElementById('resp');
+            let msg = "";
+            
+            // Logic for different responses
+            switch(type) {
+                case 1: 
+                    msg = "Our systems detected a minor delay. If your funds haven't reversed within 5 minutes, please contact us."; 
+                    break;
+                case 2: 
+                    msg = "To reverse a wrong transfer, we require your Session ID from the receipt. Ready to submit?"; 
+                    break;
+                case 3: 
+                    msg = "Hello Director! Your eligibility is being updated based on your recent De-Joe Tech transactions."; 
+                    break;
+            }
+            
+            // Render content
+            box.innerHTML = `
+                <small style="color:var(--neon-cyan); font-weight:900; text-transform:uppercase; letter-spacing:1px;">AI Assistant</small>
+                <p style="margin: 10px 0; font-size: 14px; color: #E2E8F0;">${msg}</p>
+                <a href="https://wa.me/2349133588595" class="whatsapp-btn">Talk to Agent</a>
+            `;
+            
+            box.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

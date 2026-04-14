@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Cash Monie</title>
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        body { background: #030712; color: #00D283; font-family: monospace; padding: 30px; }
+        .box { border: 1px solid #00D283; padding: 20px; border-radius: 15px; margin-bottom: 20px; background: rgba(0,210,131,0.05); }
+        button { background: #00D283; color: #000; border: none; padding: 10px 20px; border-radius: 5px; font-weight: 900; cursor: pointer; }
+        .red { background: #ef4444; color: white; margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <h2>DIRECTOR'S CONTROL PANEL</h2>
+    <p>Logged in as: <b>Bob Joseph (De-Wise)</b></p>
+
+    <div class="box">
+        <h3>System Audit</h3>
+        <p>Current Status: <b id="stat">LOADING...</b></p>
+        <button onclick="approveKYC()">APPROVE KYC (AUTO)</button>
+        <button class="red" onclick="resetSystem()">RESET ALL DATA</button>
+    </div>
+
+    <script>
+        function update() {
+            const status = localStorage.getItem('kyc_status') || "No Submissions";
+            document.getElementById('stat').innerText = status;
+        }
+
+        function approveKYC() {
+            localStorage.setItem('kyc_status', 'Verified');
+            alert("Protocol: KYC status set to VERIFIED.");
+            update();
+        }
+
+        function resetSystem() {
+            if(confirm("Wipe all user data and sessions?")) {
+                localStorage.clear();
+                alert("Data Purged.");
+                window.location.href = "index.html";
+            }
+        }
+        update();
+    </script>
+</body>
+</html>

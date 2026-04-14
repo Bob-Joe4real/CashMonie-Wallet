@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Profile | Cash Monie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0B0E11; --accent: #00D283; --card: #1A1D21; --text: #FFFFFF; }
+        body { background: var(--bg); color: var(--text); font-family: 'Roboto', sans-serif; margin: 0; padding: 20px; padding-bottom: 100px; }
+        .profile-header { text-align: center; margin: 30px 0; }
+        .avatar { width: 90px; height: 90px; border-radius: 25px; border: 2px solid var(--accent); }
+        .menu-group { background: var(--card); border-radius: 24px; overflow: hidden; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.05); }
+        .menu-item { display: flex; justify-content: space-between; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+        .btn-red { background: rgba(255, 94, 94, 0.1); color: #FF5E5E; border: 1px solid rgba(255, 94, 94, 0.3); width: 100%; padding: 18px; border-radius: 15px; font-weight: 900; margin-bottom: 10px; cursor: pointer; }
+        nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 75px; background: var(--bg); border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-around; align-items: center; }
+        .nav-item { text-align: center; text-decoration: none; font-size: 10px; color: #8E9AAF; font-weight: 800; }
+        .nav-item.active { color: var(--accent); }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 2000; }
+        .modal-content { background: var(--card); width: 85%; padding: 25px; border-radius: 20px; border: 1px solid var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div class="profile-header">
+        <img src="CM Logo.jpg" class="avatar">
+        <h3 id="displayUserName">Loading...</h3>
+        <p id="displayAcc" style="color:var(--accent); font-weight:800;"></p>
+    </div>
+
+    <div class="menu-group">
+        <div class="menu-item" onclick="openModal()"><span>👤 Personal Information</span> <span>❯</span></div>
+        <div class="menu-item" onclick="window.location.href='finance.html'"><span>📊 Transaction Limits</span> <span>❯</span></div>
+        <div class="menu-item" onclick="window.location.href='rewards.html'"><span>💎 Rewards Center</span> <span>❯</span></div>
+    </div>
+
+    <div style="padding: 0 5px;">
+        <button class="btn-red" onclick="logout()">Logout Account</button>
+        <button class="btn-red" style="border-color: rgba(255,255,255,0.1); color: #8E9AAF;" onclick="deactivate()">Deactivate Account</button>
+    </div>
+
+    <div class="modal" id="infoModal">
+        <div class="modal-content">
+            <h3>Personal Info</h3>
+            <p><strong>Name:</strong> <span id="infoName"></span></p>
+            <p><strong>Account:</strong> <span id="infoAcc"></span></p>
+            <button onclick="document.getElementById('infoModal').style.display='none'" style="width:100%; padding:15px; background:var(--accent); border:none; border-radius:10px;">Close</button>
+        </div>
+    </div>
+
+    <nav>
+        <a href="home.html" class="nav-item">🏠<br>Home</a>
+        <a href="rewards.html" class="nav-item">💎<br>Rewards</a>
+        <a href="finance.html" class="nav-item">📊<br>Finance</a>
+        <a href="me.html" class="nav-item active">👤<br>Me</a>
+    </nav>
+
+    <script>
+        window.onload = () => {
+            // Maintenance Gate
+            if(localStorage.getItem('app_maintenance') === 'true') window.location.href = 'maintenance.html';
+
+            const acc = localStorage.getItem('currentUser');
+            if(!acc) window.location.href = 'index.html';
+
+            const user = JSON.parse(localStorage.getItem('user_' + acc));
+            document.getElementById('displayUserName').innerText = user.username;
+            document.getElementById('displayAcc').innerText = "ACC: " + acc;
+            document.getElementById('infoName').innerText = user.username;
+            document.getElementById('infoAcc').innerText = acc;
+        };
+
+        function openModal() { document.getElementById('infoModal').style.display = 'flex'; }
+        
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'index.html'; }
+
+        function deactivate() {
+            if(prompt("Type 'DELETE' to confirm:") === 'DELETE') {
+                localStorage.removeItem('user_' + localStorage.getItem('currentUser'));
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Convert | Cash Monie Aurora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        :root { 
+            --neon-cyan: #00F2FF; 
+            --electric-purple: #BC00FF; 
+            --bg-dark: #030712; 
+            --card-glass: rgba(255, 255, 255, 0.03);
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background: var(--bg-dark); 
+            color: white; 
+            margin: 0; 
+            padding: 25px; 
+            animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: radial-gradient(circle at top right, #1e1b4b, #030712);
+            min-height: 100vh;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+        .back-btn { 
+            text-decoration: none; 
+            color: var(--neon-cyan); 
+            font-size: 11px; 
+            font-weight: 800; 
+            text-transform: uppercase; 
+            letter-spacing: 2px;
+            border: 1px solid var(--border);
+            padding: 8px 15px;
+            border-radius: 12px;
+            background: var(--card-glass);
+        }
+
+        h2 { font-weight: 900; letter-spacing: -1px; margin: 10px 0; font-size: 26px; }
+
+        .convert-card { 
+            background: var(--card-glass); 
+            padding: 30px 20px; 
+            border-radius: 28px; 
+            border: 1px solid var(--border); 
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .input-group { margin-bottom: 25px; }
+        label { display: block; font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; font-weight: 800; letter-spacing: 2px; margin-left: 5px; }
+        
+        select, input { 
+            width: 100%; 
+            background: rgba(0,0,0,0.2); 
+            border: 1px solid var(--border); 
+            padding: 18px; 
+            border-radius: 16px; 
+            color: white; 
+            font-weight: 700; 
+            outline: none;
+            transition: 0.3s;
+            font-size: 15px;
+        }
+
+        select:focus, input:focus { border-color: var(--neon-cyan); background: rgba(255,255,255,0.05); }
+
+        .rate-info { 
+            background: rgba(0, 242, 255, 0.05); 
+            border: 1px dashed rgba(0, 242, 255, 0.3); 
+            padding: 20px; 
+            border-radius: 18px; 
+            text-align: center; 
+            margin-bottom: 30px;
+        }
+        .rate-info p { margin: 0; font-size: 13px; color: var(--neon-cyan); font-weight: 800; letter-spacing: 0.5px; }
+
+        .proc-btn { 
+            width: 100%; 
+            background: linear-gradient(90deg, var(--neon-cyan), var(--electric-purple)); 
+            border: none; 
+            padding: 22px; 
+            border-radius: 22px; 
+            color: #000; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 242, 255, 0.2);
+            transition: 0.3s;
+        }
+        .proc-btn:active { transform: scale(0.96); }
+
+        .fee-tag { font-size: 9px; color: var(--text-muted); text-align: center; margin-top: 15px; font-weight: 700; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="home.html" class="back-btn">← Terminal</a>
+        <span style="font-size: 10px; font-weight: 900; color: var(--text-muted); letter-spacing: 1px;">NODE: EXCHANGE</span>
+    </div>
+
+    <h2>Convert Assets</h2>
+
+    <div class="convert-card">
+        <div class="input-group">
+            <label>Source Asset</label>
+            <select id="fromAsset" onchange="calculate()">
+                <option value="airtime">Airtime (MTN/Airtel/Glo)</option>
+                <option value="usd">USD (Virtual Card)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Input Amount</label>
+            <input type="number" id="amtInput" placeholder="0.00" oninput="calculate()">
+        </div>
+
+        <div class="rate-info">
+            <p id="calcResult">ESTIMATED YIELD: ₦0.00</p>
+        </div>
+
+        <div class="input-group">
+            <label>Destination Vault</label>
+            <input type="text" id="targetVault" value="Main Wallet (₦0.00)" disabled style="opacity: 0.6; border-style: dashed;">
+        </div>
+
+        <button class="proc-btn" onclick="processConversion()">Confirm Conversion</button>
+        <div class="fee-tag">PROTOCOL FEE: 15% APPLIED</div>
+    </div>
+
+    <script>
+        // Initialize User Data
+        const session = localStorage.getItem('session');
+        const userData = JSON.parse(localStorage.getItem('user_' + session));
+
+        window.onload = () => {
+            if(userData) {
+                document.getElementById('targetVault').value = `Main Wallet (₦${parseFloat(userData.balance).toLocaleString(undefined, {minimumFractionDigits: 2})})`;
+            }
+        };
+
+        function calculate() {
+            let amt = document.getElementById('amtInput').value;
+            let from = document.getElementById('fromAsset').value;
+            
+            // Logic: USD has a higher rate than Airtime, but for simplicity we'll use 85% yield
+            let yieldRate = 0.85; 
+            if(from === 'usd') yieldRate = 0.90; // Better rate for USD
+
+            let result = amt * yieldRate; 
+            document.getElementById('calcResult').innerText = "ESTIMATED YIELD: ₦" + result.toLocaleString(undefined, {minimumFractionDigits: 2});
+        }
+
+        function processConversion() {
+            let amt = parseFloat(document.getElementById('amtInput').value);
+            let from = document.getElementById('fromAsset').value;
+            
+            if(!amt || amt <= 100) return alert("⚠️ MINIMUM THRESHOLD: ₦100 required for conversion.");
+
+            const pin = prompt(`Authorize conversion of ${amt} from ${from.toUpperCase()}?\nEnter Secure PIN:`);
+            
+            if(pin === userData.pin) {
+                let yieldRate = (from === 'usd') ? 0.90 : 0.85;
+                let finalYield = amt * yieldRate;
+
+                // Update Balance
+                userData.balance = parseFloat(userData.balance) + finalYield;
+                
+                // Log to Transaction History
+                const log = {
+                    title: `Asset Conv: ${from.toUpperCase()}`,
+                    amt: `+${finalYield.toFixed(2)}`,
+                    date: "Just Now",
+                    type: "plus"
+                };
+
+                if(!userData.history) userData.history = [];
+                userData.history.unshift(log);
+                
+                // Save and Redirect
+                localStorage.setItem('user_' + session, JSON.stringify(userData));
+                localStorage.setItem('has_alerts', 'true'); // Trigger notification dot
+
+                alert("⚡ AURORA PROTOCOL: Conversion successful. Assets re-routed to main vault.");
+                window.location.href = 'home.html';
+            } else {
+                alert("❌ AUTHENTICATION FAILED.");
+            }
+        }
+    </script>
+</body>
+</html>

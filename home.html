@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Home | Cash Monie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#00D283">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#00D283">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="CM Logo.jpg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        :root { 
+            --bg-body: #0B0E11; --card-bg: #00D283; --box-bg: #1A1D21;
+            --text-main: #FFFFFF; --text-muted: #8E9AAF; --accent: #00F3FF;
+            --neon-cyan: #00F2FF; --card-glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light-mode {
+            --bg-body: #F5F7F9; --card-bg: #E2E8F0; --box-bg: #FFFFFF;
+            --text-main: #1A202C; --text-muted: #718096;
+        }
+
+        * { box-sizing: border-box; font-family: 'Roboto', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-body); color: var(--text-main); margin: 0; padding: 15px; padding-bottom: 80px; overflow-x: hidden; }
+
+        /* --- UI COMPONENTS --- */
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 5px; }
+        .profile { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 45px; height: 45px; border-radius: 15px; border: 2px solid var(--accent); object-fit: cover; }
+        .greet { font-size: 11px; color: var(--text-muted); margin: 0; text-transform: uppercase; letter-spacing: 1px; }
+        .user-name { font-size: 18px; font-weight: 900; margin: 0; color: var(--text-main); }
+        .head-tools { display: flex; gap: 15px; font-size: 20px; align-items: center; }
+
+        .balance-card { 
+            background: linear-gradient(135deg, #00F3FF, #00F2FF); color: #000; border-radius: 25px; 
+            padding: 30px; margin: 20px 0; position: relative; overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 210, 131, 0.2);
+        }
+        .main-amount { font-size: 32px; font-weight: 900; margin: 10px 0; letter-spacing: -1.5px; }
+        
+        .add-btn { 
+            position: absolute; right: 20px; bottom: 20px; background: #000; color: #fff; 
+            border: none; padding: 10px 20px; border-radius: 20px; font-weight: 900; 
+            cursor: pointer; text-decoration: none; font-size: 12px;
+        }
+
+        .transfer-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 20px 0; }
+        .t-box { background: var(--box-bg); padding: 20px; border-radius: 20px; text-align: center; text-decoration: none; color: var(--text-main); font-size: 11px; font-weight: 700; border: 1px solid rgba(255,255,255,0.05); }
+        .t-box span { display: block; margin-bottom: 10px; font-size: 26px; }
+
+        .services-grid { 
+            background: var(--box-bg); display: grid; grid-template-columns: repeat(4, 1fr); 
+            gap: 15px; padding: 20px; border-radius: 25px; margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .s-item { text-align: center; text-decoration: none; color: var(--text-main); font-size: 10px; font-weight: 700; }
+        .s-item span { display: block; font-size: 24px; margin-bottom: 8px; }
+
+        /* --- SECURITY OVERLAY --- */
+        #securityLock {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0B0E11; z-index: 9999; display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+        }
+        .pin-dot-container { display: flex; gap: 15px; margin-bottom: 40px; }
+        .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--neon-cyan); transition: 0.3s; }
+        .pin-dot.filled { background: var(--neon-cyan); box-shadow: 0 0 15px var(--neon-cyan); }
+        
+        .num-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .num-btn { 
+            width: 75px; height: 75px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.05);
+            background: var(--card-glass); color: white; font-size: 26px; font-weight: 900;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* --- NAVIGATION --- */
+        nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 75px; background: var(--bg-body); border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-around; align-items: center; z-index: 1000; }
+        .nav-item { text-align: center; text-decoration: none; font-size: 10px; color: var(--text-muted); font-weight: 800; }
+        .nav-item.active { color: var(--accent); }
+
+        .popup-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 20px; }
+        .popup-card { width: 100%; max-width: 300px; background: var(--box-bg); border-radius: 30px; padding: 30px; text-align: center; border: 1px solid var(--accent); }
+    </style>
+</head>
+<body id="mainBody">
+
+    <div id="securityLock">
+        <img src="CM%20Logo.jpg" width="85" style="border-radius: 22px; margin-bottom: 25px; border: 2px solid var(--accent);">
+        <h3 style="color: var(--neon-cyan); font-size: 14px; letter-spacing: 3px; font-weight: 900;">SECURE ACCESS</h3>
+        <div class="pin-dot-container">
+            <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+        </div>
+        <div class="num-pad" id="numpad"></div>
+        <p id="lockMsg" style="font-size: 12px; color: #ff3d00; margin-top: 25px; font-weight: 700;"></p>
+    </div>
+
+    <div class="header">
+        <div class="profile">
+            <img src="CM%20Logo.jpg" class="avatar">
+            <div>
+                <p class="greet" id="timeGreeting">Good Day,</p>
+                <p class="user-name" id="dispName">Agent User</p>
+            </div>
+        </div>
+        <div class="head-tools">
+            <span onclick="toggleMode()" id="modeIcon" style="cursor:pointer">🌙</span>
+            <div onclick="window.location.href='alerts.html'" style="position:relative; cursor:pointer;">
+    🔔<div id="notifDot" style="position:absolute; top:-2px; right:-2px; width:10px; height:10px; background:#FF3D00; border:2px solid var(--bg-body); border-radius:50%; display:none;"></div>
+ </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="balance-card">
+        <div style="font-size: 12px; font-weight: 800; opacity: 0.9; text-transform: uppercase;">Available Balance <span onclick="toggleHide()" style="cursor:pointer; margin-left: 5px;">👁️</span></div>
+        <div class="main-amount" id="displayBal">₦0.00</div>
+        <a href="fund.html" class="add-btn">+ Add Cash</a>
+    </div>
+
+    <div class="transfer-grid">
+        <a href="transfer.html" class="t-box"><span>🏦</span>Bank</a>
+        <a href="transfer.html" class="t-box"><span>📲</span>OPay</a>
+        <a href="withdraw.html" class="t-box"><span>📤</span>Cashout</a>
+    </div>
+
+    <div class="services-grid">
+        <a href="airtime.html" class="s-item"><span>📱</span>Airtime</a>
+        <a href="data.html" class="s-item"><span>📶</span>Data</a>
+        <a href="tv.html" class="s-item"><span>📺</span>TV</a>
+        <a href="fx.html" class="s-item"><span>💱</span>Swap</a>
+        <a href="loan.html" class="s-item"><span>💰</span>Loan</a>
+        <a href="safebox.html" class="s-item"><span>🔐</span>Vault</a>
+        <a href="history.html" class="s-item"><span>📜</span>History</a>
+        <a href="me.html" class="s-item"><span>👤</span>Me</a>
+    </div>
+
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="popup-card">
+            <div style="font-size: 50px; margin-bottom: 15px;">🛡️</div>
+            <h3 style="color:var(--accent); font-weight:900;">Vault Protocol</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px;">Lock your funds in the Aurora Safe Box and earn 15% daily interest.</p>
+            <button style="background:var(--accent); width:100%; border:none; padding:15px; border-radius:15px; font-weight:900; color:#000;" onclick="closePopup()">ACKNOWLEDGE</button>
+        </div>
+    </div>
+
+    <nav>
+        <a href="home.html" class="nav-item active">🟢<br>Home</a>
+        <a href="rewards.html" class="nav-item">💎<br>Rewards</a>
+        <a href="cards.html" class="nav-item">💳<br>Cards</a>
+        <a href="game.html" class="nav-item">🎡<br>Me</a>
+    </nav>
+    
+<script>
+    let userData = null;
+    let isHidden = false;
+    let activeAcc = localStorage .getItem('currentUser'); 
+    let pinEntry = "";
+
+    window.onload = () => {
+        if(!activeAcc) { window.location.href = 'index.html'; return; }
+        
+        const storedData = localStorage.getItem('user_' + activeAcc);
+        if(!storedData) { window.location.href = 'index.html'; return; }
+        
+        userData = JSON.parse(storedData);
+        document.getElementById('dispName').innerText = userData.username || "Agent User";
+        
+        initSecurity();
+        updateGreeting();
+        checkPendingTransactions();
+        updateBalanceUI();
+        applyTheme();
+        checkNotifications();
+    };
+
+    // --- UI Helpers ---
+    function toggleMode() {
+        document.body.classList.toggle('light-mode');
+        const isLight = document.body.classList.contains('light-mode');
+        localStorage.setItem('mode', isLight ? 'light' : 'dark');
+        document.getElementById('modeIcon').innerText = isLight ? "☀️" : "🌙";
+    }
+
+    function applyTheme() {
+        if(localStorage.getItem('mode') === 'light') {
+            document.body.classList.add('light-mode');
+            document.getElementById('modeIcon').innerText = "☀️";
+        }
+    }
+
+    function closePopup() {
+        document.getElementById('popupOverlay').style.display = 'none';
+    }
+
+    function updateBalanceUI() {
+        const display = document.getElementById('displayBal');
+        if(!userData || !display) return;
+        const bal = parseFloat(userData.balance || 0);
+        display.innerText = isHidden ? "₦ ****" : "₦" + bal.toLocaleString(undefined, {minimumFractionDigits: 2});
+    }
+
+    function toggleHide() {
+        isHidden = !isHidden;
+        updateBalanceUI();
+    }
+
+    // --- Transaction Logic ---
+    function checkPendingTransactions() {
+        const pending = localStorage.getItem('pending_receipt');
+        if(pending && userData) {
+            const data = JSON.parse(pending);
+            const amt = parseFloat(data.amount);
+            
+            // Logic: Only subtract for services/transfers. 
+            // If type is "Add Money", add. Otherwise, subtract.
+            if(data.type === 'Add Money') {
+                userData.balance = parseFloat(userData.balance) + amt;
+            } else {
+                userData.balance = parseFloat(userData.balance) - amt;
+            }
+            
+            const receipt = {
+                title: data.type,
+                amt: amt.toFixed(2),
+                date: new Date().toLocaleTimeString(),
+                ref: "CM-" + Math.floor(Math.random() * 99999999)
+            };
+
+            // Update local state and storage
+            localStorage.setItem('user_' + activeAcc, JSON.stringify(userData));
+            localStorage.removeItem('pending_receipt');
+            localStorage.setItem('has_notification', 'true');
+            
+            updateBalanceUI();
+            checkNotifications();
+            alert(data.type + " Successful!");
+        }
+    }
+
+    function checkNotifications() {
+        const dot = document.getElementById('notifDot');
+        if(dot) dot.style.display = (localStorage.getItem('has_notification') === 'true') ? 'block' : 'none';
+    }
+
+    // --- Security ---
+    function initSecurity() {
+        renderNumpad();
+        if (sessionStorage.getItem('unlocked') === 'true') {
+            document.getElementById('securityLock').style.display = 'none';
+        }
+    }
+
+    function renderNumpad() {
+        const pad = document.getElementById('numpad');
+        pad.innerHTML = ""; 
+        for(let i=1; i<=9; i++) pad.innerHTML += `<div class="num-btn" onclick="pressPin('${i}')">${i}</div>`;
+        pad.innerHTML += `<div class="num-btn" style="font-size:12px; color:#ff3d00;" onclick="clearPin()">CLR</div>`;
+        pad.innerHTML += `<div class="num-btn" onclick="pressPin('0')">0</div>`;
+        pad.innerHTML += `<div class="num-btn" style="font-size:12px; color:#ff3d00;" onclick="logout()">OUT</div>`;
+    }
+
+    function pressPin(n) {
+        if(pinEntry.length < 4) {
+            pinEntry += n;
+            updateDots();
+            if(pinEntry.length === 4) {
+                if(String(pinEntry) === String(userData.pin)) {
+                    sessionStorage.setItem('unlocked', 'true');
+                    document.getElementById('securityLock').style.display = 'none';
+                } else {
+                    document.getElementById('lockMsg').innerText = "⚠️ INCORRECT PIN";
+                    setTimeout(clearPin, 500);
+                }
+            }
+        }
+    }
+
+    function updateDots() {
+        document.querySelectorAll('.pin-dot').forEach((d, i) => d.classList.toggle('filled', i < pinEntry.length));
+    }
+
+    function clearPin() { pinEntry = ""; updateDots(); }
+    function logout() { localStorage.removeItem('currentUser'); sessionStorage.clear(); window.location.href = 'index.html'; }
+    function updateGreeting() {
+        const h = new Date().getHours();
+        document.getElementById('timeGreeting').innerText = h < 12 ? "Good Morning," : h < 17 ? "Good Afternoon," : "Good Evening,";
+    }
+</script>
+
+</body>
+</html>
